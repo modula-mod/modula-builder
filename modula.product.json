@@ -1,0 +1,65 @@
+{
+  "$schema": "https://modula.digital/schemas/product-standard/1.0/product.schema.json",
+  "identity": {
+    "aliases": [],
+    "description": "Run the Builder Programme: Forge drafts for every contribution type — modules, games, plugins, extensions, panels and more — the review queue with security review first, enrolments, publishers, releases and builder resources. The programme's own home in the Product Hub.",
+    "displayName": "Builder",
+    "id": "digital.modula.builder",
+    "kind": "module",
+    "slug": "builder",
+    "status": "beta",
+    "subtitle": "Run the Builder Programme.",
+    "version": "1.0.0",
+    "visibility": "beta"
+  },
+  "licence": {
+    "declaredByPublisher": true,
+    "evidence": [
+      "LICENSE"
+    ],
+    "spdx": "LicenseRef-Modula-First-Party"
+  },
+  "presentation": {
+    "icon": {
+      "alt": "Builder icon: three stacked blocks forming a B on a dark tile",
+      "developmentAsset": false,
+      "height": 1024,
+      "mediaType": "image/svg+xml",
+      "path": "assets/icon.svg",
+      "role": "product.icon",
+      "sha256": "ac0f06184fc3e5c4eab6118c879e2eee73b0b7fe8f7902fdc2194a6d471fc90f",
+      "width": 1024
+    }
+  },
+  "productStandard": "1.0",
+  "publisher": {
+    "displayName": "Modula",
+    "id": "modula",
+    "supportUrl": "https://modula.digital/support",
+    "website": "https://modula.digital"
+  },
+  "release": {
+    "builder": "modula-product-release",
+    "channel": "founder-alpha",
+    "notes": "Builder 1.0.0 — the Builder Programme as a first-party module: programme home, Forge review queue with security review first, submissions for every contribution type, enrolment status, publishers, releases and builder resources. Forge is the universal pipeline for modules, games, plugins, extensions, panels and more. Enrolment stays closed and signing stays external.",
+    "provenance": {
+      "frontendCommit": "0000000000000000000000000000000000000000",
+      "frontendSha256": "3d16e751cff84a375062b3ac5116bf3c87a1879512256539a405397e424f7afe",
+      "manifestSha256": "17c6d625dccddd6aae0d57010ef7bf345d95176d57c69d9449673fa34c59a808",
+      "sourceCommit": "0000000000000000000000000000000000000000"
+    }
+  },
+  "schema": "modula.product.1.0",
+  "security": {
+    "arbitraryRemoteCode": "forbidden-by-default",
+    "baseline": "mps-1.0",
+    "crossProductDatabaseAccess": "forbidden",
+    "rawUserBearerForwarding": "forbidden"
+  },
+  "source": {
+    "commit": "0000000000000000000000000000000000000000",
+    "manifestPath": "modula.product.json",
+    "provider": "github",
+    "repository": "modula-mod/modula-builder"
+  }
+}

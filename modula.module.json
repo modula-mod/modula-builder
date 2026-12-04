@@ -1,0 +1,659 @@
+{
+  "capabilityDiscovery": {
+    "supportsAi": false,
+    "supportsApis": false,
+    "supportsHooks": false,
+    "supportsJobs": false,
+    "supportsSearch": false,
+    "supportsServices": false,
+    "supportsStorage": true,
+    "supportsWidgets": true,
+    "version": "2.0.0"
+  },
+  "compatibility": {
+    "minimumGreenfieldVersion": "0.1.0",
+    "minimumModulaHostVersion": "1.1.0",
+    "platforms": [
+      "server",
+      "web",
+      "ios",
+      "android"
+    ],
+    "protocolVersions": [
+      "greenfield.v1",
+      "modula-module-standard.v1"
+    ]
+  },
+  "contributions": {
+    "functions": [
+      {
+        "executionMode": "host",
+        "executionRequired": false,
+        "functionId": "review-approve",
+        "id": "digital.modula.builder.function.review.approve",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "draftId": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "securityNotes": {
+              "description": "The security reviewer notes: what was checked, what was found.",
+              "type": "string"
+            },
+            "securityReviewed": {
+              "description": "True when the security / malicious-code review is done and passed. Required to approve.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "draftId",
+            "securityReviewed"
+          ],
+          "type": "object"
+        },
+        "mutating": true,
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "draftId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "draftId",
+            "status"
+          ],
+          "type": "object"
+        },
+        "requiredCapabilities": [],
+        "title": "Approve review (security review required)",
+        "version": "1.0.0"
+      },
+      {
+        "executionMode": "host",
+        "executionRequired": false,
+        "functionId": "review-reject",
+        "id": "digital.modula.builder.function.review.reject",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "draftId": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "draftId",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "mutating": true,
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "draftId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "draftId",
+            "status"
+          ],
+          "type": "object"
+        },
+        "requiredCapabilities": [],
+        "title": "Reject review",
+        "version": "1.0.0"
+      },
+      {
+        "executionMode": "host",
+        "executionRequired": false,
+        "functionId": "enrolment-approve",
+        "id": "digital.modula.builder.function.enrolment.approve",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "accountId": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "accountId"
+          ],
+          "type": "object"
+        },
+        "mutating": true,
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "accountId": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "accountId",
+            "state"
+          ],
+          "type": "object"
+        },
+        "requiredCapabilities": [],
+        "title": "Approve enrolment",
+        "version": "1.0.0"
+      },
+      {
+        "executionMode": "host",
+        "executionRequired": false,
+        "functionId": "enrolment-suspend",
+        "id": "digital.modula.builder.function.enrolment.suspend",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "accountId": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "accountId"
+          ],
+          "type": "object"
+        },
+        "mutating": true,
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "accountId": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "accountId",
+            "state"
+          ],
+          "type": "object"
+        },
+        "requiredCapabilities": [],
+        "title": "Suspend enrolment",
+        "version": "1.0.0"
+      },
+      {
+        "executionMode": "host",
+        "executionRequired": false,
+        "functionId": "draft-submit",
+        "id": "digital.modula.builder.function.draft.submit",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "draftId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "draftId"
+          ],
+          "type": "object"
+        },
+        "mutating": true,
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "draftId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "draftId",
+            "status"
+          ],
+          "type": "object"
+        },
+        "requiredCapabilities": [],
+        "title": "Submit draft for review",
+        "version": "1.0.0"
+      },
+      {
+        "executionMode": "host",
+        "executionRequired": false,
+        "functionId": "draft-generate",
+        "id": "digital.modula.builder.function.draft.generate",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "draftId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "draftId"
+          ],
+          "type": "object"
+        },
+        "mutating": true,
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "draftId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "draftId",
+            "status"
+          ],
+          "type": "object"
+        },
+        "requiredCapabilities": [],
+        "title": "Generate draft",
+        "version": "1.0.0"
+      },
+      {
+        "executionMode": "host",
+        "executionRequired": false,
+        "functionId": "draft-validate",
+        "id": "digital.modula.builder.function.draft.validate",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "draftId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "draftId"
+          ],
+          "type": "object"
+        },
+        "mutating": true,
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "draftId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "draftId",
+            "status"
+          ],
+          "type": "object"
+        },
+        "requiredCapabilities": [],
+        "title": "Validate draft",
+        "version": "1.0.0"
+      },
+      {
+        "executionMode": "host",
+        "executionRequired": false,
+        "functionId": "code-revoke",
+        "id": "digital.modula.builder.function.code.revoke",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "codeId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "codeId"
+          ],
+          "type": "object"
+        },
+        "mutating": true,
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "codeId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "codeId",
+            "status"
+          ],
+          "type": "object"
+        },
+        "requiredCapabilities": [],
+        "title": "Revoke install code",
+        "version": "1.0.0"
+      },
+      {
+        "executionMode": "host",
+        "executionRequired": false,
+        "functionId": "namespace-verify",
+        "id": "digital.modula.builder.function.namespace.verify",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "namespace": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "namespace"
+          ],
+          "type": "object"
+        },
+        "mutating": true,
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "namespace": {
+              "type": "string"
+            },
+            "verified": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "namespace",
+            "verified"
+          ],
+          "type": "object"
+        },
+        "requiredCapabilities": [],
+        "title": "Verify namespace",
+        "version": "1.0.0"
+      }
+    ],
+    "routes": [
+      {
+        "id": "digital.modula.builder.route.home",
+        "path": "/module/digital.modula.builder",
+        "routeKind": "module",
+        "title": "Builder"
+      },
+      {
+        "id": "digital.modula.builder.route.reviews",
+        "path": "/module/digital.modula.builder/reviews",
+        "routeKind": "module",
+        "title": "Review queue"
+      },
+      {
+        "id": "digital.modula.builder.route.submissions",
+        "path": "/module/digital.modula.builder/submissions",
+        "routeKind": "module",
+        "title": "Submissions"
+      },
+      {
+        "id": "digital.modula.builder.route.enrolment",
+        "path": "/module/digital.modula.builder/enrolment",
+        "routeKind": "module",
+        "title": "Enrolment"
+      },
+      {
+        "id": "digital.modula.builder.route.publishers",
+        "path": "/module/digital.modula.builder/publishers",
+        "routeKind": "module",
+        "title": "Publishers"
+      },
+      {
+        "id": "digital.modula.builder.route.releases",
+        "path": "/module/digital.modula.builder/releases",
+        "routeKind": "module",
+        "title": "Releases"
+      },
+      {
+        "id": "digital.modula.builder.route.resources",
+        "path": "/module/digital.modula.builder/resources",
+        "routeKind": "module",
+        "title": "Resources"
+      },
+      {
+        "id": "digital.modula.builder.route.settings",
+        "path": "/module/digital.modula.builder/settings",
+        "routeKind": "settings",
+        "title": "Builder settings"
+      }
+    ],
+    "settings": [
+      {
+        "id": "digital.modula.builder.settings.main",
+        "schemaRef": "schemas/builder-settings.v1.schema.json",
+        "scope": "installation",
+        "title": "Builder settings"
+      }
+    ],
+    "widgets": [
+      {
+        "description": "Forge drafts awaiting review.",
+        "id": "digital.modula.builder.widget.review-queue",
+        "title": "Review queue"
+      }
+    ]
+  },
+  "dependencyGraph": {
+    "conflicts": [],
+    "optional": [],
+    "provides": [],
+    "recommended": [],
+    "replaces": [],
+    "requires": [],
+    "version": "2.0.0"
+  },
+  "description": "Run the Builder Programme: Forge drafts for every contribution type — modules, games, plugins, extensions, panels and more — the review queue with security review first, enrolments, publishers, releases and builder resources. The programme's own home in the Product Hub.",
+  "eventBus": {
+    "items": [],
+    "version": "2.0.0"
+  },
+  "extensionProduct": {
+    "contributions": [],
+    "extensionPoints": [],
+    "graphPolicy": {
+      "maxDepth": 8,
+      "maxNodes": 128
+    },
+    "kind": "module",
+    "retention": {
+      "defaultMode": "KEEP_DATA",
+      "metadataNamespace": "digital.modula.builder",
+      "supportsUserChoice": true
+    },
+    "targets": [],
+    "version": "1.0.0"
+  },
+  "hookRegistry": {
+    "items": [],
+    "version": "2.0.0"
+  },
+  "integrity": {
+    "manifestSha256": "7a0e6b1b793d3e2d8453eff498f9edd5c4644c89bcee966ed816eb720e2d9d71"
+  },
+  "jobRegistry": {
+    "items": [],
+    "version": "2.0.0"
+  },
+  "license": {
+    "evidenceIds": [
+      "LICENSE",
+      "README.md",
+      "SECURITY.md"
+    ],
+    "spdx": "LicenseRef-Modula-First-Party",
+    "status": "firstParty"
+  },
+  "manifestVersion": 2,
+  "moduleId": "digital.modula.builder",
+  "name": "Builder",
+  "navigationRegistry": {
+    "items": [
+      {
+        "id": "digital.modula.builder.navigation.route",
+        "kind": "route",
+        "target": "/module/digital.modula.builder",
+        "title": "Builder"
+      }
+    ],
+    "version": "2.0.0"
+  },
+  "permissions": [
+    {
+      "permission": "routes:register",
+      "reason": "Register the Builder module host routes.",
+      "risk": "medium"
+    },
+    {
+      "permission": "functions:register",
+      "reason": "Register declarative Builder actions (review with security attestation, enrolment, draft, code).",
+      "risk": "high"
+    },
+    {
+      "permission": "events:subscribe",
+      "reason": "Route Builder programme events to the review queue and submissions.",
+      "risk": "medium"
+    },
+    {
+      "permission": "settings:read",
+      "reason": "Read the reviewed Builder settings for this installation.",
+      "risk": "low"
+    },
+    {
+      "permission": "settings:write",
+      "reason": "Update the reviewed Builder settings for this installation.",
+      "risk": "medium"
+    },
+    {
+      "permission": "widgets:register",
+      "reason": "Offer a Builder review-queue widget on the home screen.",
+      "risk": "medium"
+    }
+  ],
+  "publisher": {
+    "displayName": "Modula",
+    "publisherId": "modula",
+    "website": "https://modula.digital"
+  },
+  "sectionVersions": {
+    "accessibility": "2.1.0",
+    "actions": "2.1.0",
+    "ai": "2.1.0",
+    "apis": "2.1.0",
+    "appearance": "2.1.0",
+    "automation": "2.1.0",
+    "backend": "2.1.0",
+    "billing": "2.1.0",
+    "capabilities": "2.1.0",
+    "compatibilityMatrix": "2.1.0",
+    "dependencies": "2.1.0",
+    "diagnostics": "2.1.0",
+    "engines": "2.1.0",
+    "events": "2.1.0",
+    "exports": "2.1.0",
+    "functions": "2.1.0",
+    "hooks": "2.1.0",
+    "identity": "2.1.0",
+    "imports": "2.1.0",
+    "integrations": "2.1.0",
+    "jobs": "2.1.0",
+    "lifecycle": "2.1.0",
+    "localization": "2.1.0",
+    "marketplace": "2.1.0",
+    "metrics": "2.1.0",
+    "migrations": "2.1.0",
+    "navigation": "2.1.0",
+    "notifications": "2.1.0",
+    "offline": "2.1.0",
+    "onboarding": "2.1.0",
+    "optionalDependencies": "2.1.0",
+    "permissions": "2.1.0",
+    "realtime": "2.1.0",
+    "records": "2.1.0",
+    "routes": "2.1.0",
+    "search": "2.1.0",
+    "services": "2.1.0",
+    "settings": "2.1.0",
+    "storage": "2.1.0",
+    "synchronization": "2.1.0",
+    "telemetry": "2.1.0",
+    "ui": "2.1.0",
+    "versioning": "2.1.0",
+    "views": "2.1.0",
+    "widgets": "2.1.0"
+  },
+  "serviceRegistry": {
+    "items": [],
+    "version": "2.0.0"
+  },
+  "source": {
+    "commit": "0000000000000000000000000000000000000000",
+    "manifestPath": "modula.module.json",
+    "provider": "github",
+    "releaseAssetName": "digital.modula.builder-1.0.0.tgz",
+    "releaseTag": "digital.modula.builder-v1.0.0",
+    "repository": "modula-mod/modula-builder"
+  },
+  "standardVersion": "2.1.0",
+  "storageModel": {
+    "items": [],
+    "version": "2.0.0"
+  },
+  "trust": {
+    "requestedLevel": "firstParty"
+  },
+  "uiContributions": {
+    "items": [
+      {
+        "contract": "modula.builder.card.v1",
+        "id": "digital.modula.builder.ui.board",
+        "kind": "board-card",
+        "target": "board",
+        "title": "Builder Board"
+      },
+      {
+        "contract": "modula.builder.settings.v1",
+        "id": "digital.modula.builder.ui.settings",
+        "kind": "settings-section",
+        "target": "settings",
+        "title": "Builder Settings"
+      }
+    ],
+    "version": "2.0.0"
+  },
+  "version": "1.0.0",
+  "widgetRegistry": {
+    "items": [
+      {
+        "contract": "modula.builder.widget.v1",
+        "id": "digital.modula.builder.widget.review-queue",
+        "surface": "board",
+        "title": "Review queue"
+      }
+    ],
+    "version": "2.0.0"
+  }
+}

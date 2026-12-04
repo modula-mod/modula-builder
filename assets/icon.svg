@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Builder icon: three stacked blocks forming a B on a dark tile">
+  <rect width="1024" height="1024" rx="224" fill="#0b0b10"/>
+  <g fill="#ffffff">
+    <rect x="256" y="256" width="512" height="128" rx="16"/>
+    <rect x="256" y="448" width="384" height="128" rx="16"/>
+    <rect x="256" y="640" width="512" height="128" rx="16"/>
+  </g>
+</svg>
