@@ -1,0 +1,306 @@
+/**
+ * Domain types for the Builder module.
+ *
+ * Every shape mirrors a live Greenfield API response (server main 4cf287e6):
+ * - Forge drafts/reviews: services/greenfield-api/src/forge/routes.ts
+ * - Developer board, enrolments, publishers, organisations, products, codes:
+ *   services/greenfield-api/src/developers/routes.ts (and the Builder page,
+ *   notifications-web/builder.html + builder.js, which renders the same rows)
+ * - Release jobs: services/greenfield-api/src/publisher/routes.ts
+ *
+ * The module never invents a field the server does not return. Optional
+ * fields are optional here because the server omits them when they do not
+ * apply (for example `endedAt` on an active enrolment).
+ *
+ * Two decisions shape this file (Andrei, 2026-12-04 12:13-12:14):
+ * - Forge is the universal submission/review pipeline for ALL contribution
+ *   types (modules, games, plugins, extensions, panels, and more) — not
+ *   module-only. A draft therefore carries a `contributionType` and a
+ *   type-specific `contributionId`. The server's Forge is still
+ *   module-shaped today (it accepts `moduleId`); the API client maps
+ *   `contributionId` onto `moduleId` and the module records the type
+ *   locally until the server accepts `contributionType` (server follow-up,
+ *   see docs/contribution-types-and-security-review.md).
+ * - Every third-party submission MUST pass a security / malicious-code
+ *   review, as a first-class step before any approval. A draft therefore
+ *   carries a `securityReview` attestation, and approving a review
+ *   requires it (see `SecurityReview` and `SECURITY_CHECKLIST`).
+ */
+
+export type ProgrammeState =
+  | 'PENDING'
+  | 'ACTIVE'
+  | 'PAST_DUE'
+  | 'SUSPENDED'
+  | 'TERMINATED'
+  | 'NOT_ENROLLED'
+
+export type Enrolment = {
+  programmeMembershipId?: string
+  accountId?: string
+  organisationId?: string
+  state: ProgrammeState
+  stateReason?: string
+  startedAt?: string
+  endedAt?: string
+  createdAt?: string
+}
+
+export type DeveloperBoard = {
+  programme: {state: ProgrammeState; stateReason?: string} | null
+}
+
+/** Every contribution type Forge accepts. Andrei's decision 2026-12-04:
+ *  Forge is the universal pipeline — modules, games, plugins, extensions,
+ *  panels, and more. Games go through Forge (this resolves the
+ *  Forge↔Gubic gap from the linkage audit). */
+export type ContributionType =
+  | 'module'
+  | 'game'
+  | 'plugin'
+  | 'extension'
+  | 'panel'
+  | 'other'
+
+export const CONTRIBUTION_TYPES: {type: ContributionType; label: string; idLabel: string}[] = [
+  {type: 'module', label: 'Module', idLabel: 'Module ID'},
+  {type: 'game', label: 'Game', idLabel: 'Game ID'},
+  {type: 'plugin', label: 'Plugin', idLabel: 'Plugin ID'},
+  {type: 'extension', label: 'Extension', idLabel: 'Extension ID'},
+  {type: 'panel', label: 'Panel', idLabel: 'Panel ID'},
+  {type: 'other', label: 'Other', idLabel: 'Contribution ID'},
+]
+
+export function contributionLabel(type: ContributionType): string {
+  return CONTRIBUTION_TYPES.find((entry) => entry.type === type)?.label ?? 'Other'
+}
+
+/** Who submitted a draft. First-party is Andrei / Modula; third-party is
+ *  a future external creator. Third-party submissions get the full
+ *  security review with no exceptions (see `SecurityReview`). */
+export type SubmitterKind = 'firstParty' | 'thirdParty'
+
+export type SecurityCheckResult = 'pass' | 'fail' | 'not-applicable' | 'unavailable'
+
+export type SecurityCheck = {
+  id: string
+  label: string
+  result: SecurityCheckResult
+  detail?: string
+}
+
+/** The security / malicious-code review attestation. First-class step:
+ *  a draft cannot be approved until this exists with status `passed`.
+ *  The module records it and sends it with the approve call (in the
+ *  reason, until the server has a dedicated security-review endpoint —
+ *  server follow-up, see docs/contribution-types-and-security-review.md). */
+export type SecurityReview = {
+  status: 'pending' | 'passed' | 'failed' | 'not-applicable'
+  checks: SecurityCheck[]
+  notes?: string | undefined
+  reviewedBy?: string | undefined
+  reviewedAt?: string | undefined
+}
+
+/** The standard security checklist every submission is reviewed against.
+ *  Each check is one question the reviewer answers on the ReviewDetail
+ *  screen. `unavailable` means the server does not emit that signal yet
+ *  (the reviewer then answers it by hand and says so in the notes). */
+export const SECURITY_CHECKLIST: {id: string; label: string; what: string}[] = [
+  {
+    id: 'static-scan',
+    label: 'Static scan clean',
+    what: 'No eval / new Function / dynamic code execution, no obfuscated payloads, no hidden network calls. (Automated scan — server follow-up; until it exists the reviewer reads the diff.)',
+  },
+  {
+    id: 'permissions-match',
+    label: 'Permissions match what the code does',
+    what: 'Every declared permission is actually needed, and the code asks for nothing it did not declare.',
+  },
+  {
+    id: 'no-remote-code',
+    label: 'No remote executable code',
+    what: 'No code fetched and executed at runtime; all executable code is inside the signed package.',
+  },
+  {
+    id: 'provenance',
+    label: 'Source provenance verified',
+    what: 'The package hash matches the source repository commit, and the commit is from the claimed publisher.',
+  },
+  {
+    id: 'no-exfiltration',
+    label: 'No data exfiltration',
+    what: 'No user data sent anywhere the manifest does not declare — no credentials, tokens, contacts or content leaving the device undeclared.',
+  },
+  {
+    id: 'signing-identity',
+    label: 'Signing identity correct',
+    what: 'The package is signed by the publisher it claims, with an active signing identity.',
+  },
+]
+
+/** The review flow has three stages, in order. Security first — a draft
+ *  never reaches a decision until the security review is done. */
+export type ReviewStage = 'security' | 'content' | 'decision'
+
+export type ForgeDraftStatus =
+  | 'draft'
+  | 'generated'
+  | 'validated'
+  | 'in_review'
+  | 'approved'
+  | 'published'
+  | 'rejected'
+
+export type ForgeReview = {
+  decision: 'approved' | 'rejected'
+  reviewerAccountId?: string
+  reason?: string
+  decidedAt?: string
+}
+
+export type ForgeDraft = {
+  draftId: string
+  moduleId: string
+  version: string
+  name?: string
+  title?: string
+  description?: string
+  status: ForgeDraftStatus
+  packageSha256?: string
+  templatePin?: string
+  ownerAccountId?: string
+  createdAt?: string
+  updatedAt?: string
+  reviews?: ForgeReview[]
+  /** The contribution type. Present on drafts the module created (the
+   *  module records it locally); absent on older server drafts. */
+  contributionType?: ContributionType | undefined
+  /** The type-specific identifier (game id, plugin id, …). For modules
+   *  this is the moduleId. */
+  contributionId?: string | undefined
+  /** First-party (Andrei / Modula) or a future third-party creator. */
+  submitterKind?: SubmitterKind | undefined
+  /** The security / malicious-code review attestation, once done. */
+  securityReview?: SecurityReview | undefined
+}
+
+/** What the NewSubmission form collects. The API client maps
+ *  `contributionId` onto the server's `moduleId` field (the server's
+ *  Forge create is still module-shaped) and records `contributionType`
+ *  locally in the DraftStore until the server accepts it. */
+export type ForgeDraftCreateBody = {
+  contributionType: ContributionType
+  contributionId: string
+  version: string
+  name: string
+  description: string
+  permissions: {permission: string; reason: string}[]
+  collections?: {id: string; title: string}[]
+  functions?: {
+    id: string
+    title: string
+    executionMode: 'host' | 'server'
+    mutating: boolean
+    capabilities?: string[]
+  }[]
+  sourceRepository?: string
+}
+
+export type PublisherNamespace = {
+  namespace: string
+  verified: boolean
+}
+
+export type PublisherOwner = {
+  ownerType: 'ACCOUNT' | 'ORGANISATION'
+  accountId?: string
+  organisationId?: string
+}
+
+export type Publisher = {
+  publisherId: string
+  displayName?: string
+  status?: string
+  trustLevel?: string
+  verifiedAt?: string
+  suspendedAt?: string
+  revokedAt?: string
+  createdAt?: string
+  namespaces?: PublisherNamespace[]
+  owners?: PublisherOwner[]
+}
+
+export type Organisation = {
+  organisationId: string
+  slug?: string
+  displayName?: string
+  status?: string
+  memberCount?: number
+  invitedMemberCount?: number
+  roles?: string[]
+  createdByAccountId?: string
+  createdAt?: string
+}
+
+export type DeveloperProduct = {
+  productId: string
+  displayName?: string
+  kind?: string
+  visibility?: string
+  state?: string
+  publisherId?: string
+  ownerAccountId?: string
+  ownerOrganisationId?: string
+  createdAt?: string
+}
+
+export type InstallCodeStatus = 'Active' | 'Expired' | 'Revoked'
+
+export type InstallCode = {
+  codeId: string
+  productId?: string
+  releaseId?: string
+  status?: InstallCodeStatus
+  uses?: number
+  maxUses?: number
+  maxAccounts?: number
+  expiresAt?: string
+  createdAt?: string
+  revokedAt?: string
+}
+
+/** Release-job shape, read-only. The publisher console owns the full job
+ *  record; the module renders the fields it knows and passes the rest
+ *  through untouched. Confirm the detail shape against the publisher
+ *  console service when the module repo is created. */
+export type ReleaseJob = {
+  jobId: string
+  moduleId?: string
+  status?: string
+  createdAt?: string
+  updatedAt?: string
+  [key: string]: unknown
+}
+
+export type CursorPage<T> = {
+  items: T[]
+  nextCursor: string | null
+  hasMore: boolean
+}
+
+export type BuilderSettings = {
+  reviewQueuePageSize: number
+  submissionsPageSize: number
+  showAllEnrolmentStates: boolean
+  /** Review queue filter: one contribution type, or 'all'. */
+  reviewQueueTypeFilter: ContributionType | 'all'
+  /** Forge draft IDs this module created, newest first. Resolved one by
+   *  one through GET /v1/forge/drafts/:id — there is no list endpoint yet. */
+  myDraftIds: string[]
+  /** Per-draft record for the drafts this module created: contribution
+   *  type and id, keyed by draftId. Recorded locally because the server
+   *  does not accept contributionType yet; once it does, this becomes a
+   *  cache of what the server returns. */
+  myDraftMeta: Record<string, {contributionType: ContributionType; contributionId: string; submitterKind?: SubmitterKind | undefined}>
+}

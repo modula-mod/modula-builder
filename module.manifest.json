@@ -1,0 +1,375 @@
+{
+  "compatibility": {
+    "minimumGreenfieldVersion": "0.1.0",
+    "minimumModulaHostVersion": "1.1.0",
+    "platforms": [
+      "server",
+      "web",
+      "ios",
+      "android"
+    ],
+    "protocolVersions": [
+      "greenfield.v1",
+      "modula-module-standard.v1"
+    ]
+  },
+  "contributions": {
+    "functions": [
+      {
+        "description": "Approve a Forge draft in the review queue. Requires a completed security / malicious-code review (securityReviewed true) — security review is the first step of the review flow.",
+        "executionRequired": false,
+        "functionId": "digital.modula.builder.function.review.approve",
+        "id": "digital.modula.builder.function.review.approve",
+        "inputSchemaRef": "schemas/review-decision.schema.json",
+        "mode": "declarative",
+        "outputSchemaRef": "schemas/draft.schema.json",
+        "title": "Approve review"
+      },
+      {
+        "description": "Reject a Forge draft in the review queue. A reason is required.",
+        "executionRequired": false,
+        "functionId": "digital.modula.builder.function.review.reject",
+        "id": "digital.modula.builder.function.review.reject",
+        "inputSchemaRef": "schemas/review-decision.schema.json",
+        "mode": "declarative",
+        "outputSchemaRef": "schemas/draft.schema.json",
+        "title": "Reject review"
+      },
+      {
+        "description": "Approve a pending programme enrolment.",
+        "executionRequired": false,
+        "functionId": "digital.modula.builder.function.enrolment.approve",
+        "id": "digital.modula.builder.function.enrolment.approve",
+        "inputSchemaRef": "schemas/enrolment-decision.schema.json",
+        "mode": "declarative",
+        "outputSchemaRef": "schemas/enrolment.schema.json",
+        "title": "Approve enrolment"
+      },
+      {
+        "description": "Suspend an active programme enrolment.",
+        "executionRequired": false,
+        "functionId": "digital.modula.builder.function.enrolment.suspend",
+        "id": "digital.modula.builder.function.enrolment.suspend",
+        "inputSchemaRef": "schemas/enrolment-decision.schema.json",
+        "mode": "declarative",
+        "outputSchemaRef": "schemas/enrolment.schema.json",
+        "title": "Suspend enrolment"
+      },
+      {
+        "description": "Submit an approved-ready Forge draft for review.",
+        "executionRequired": false,
+        "functionId": "digital.modula.builder.function.draft.submit",
+        "id": "digital.modula.builder.function.draft.submit",
+        "inputSchemaRef": "schemas/draft-id.schema.json",
+        "mode": "declarative",
+        "outputSchemaRef": "schemas/draft.schema.json",
+        "title": "Submit draft for review"
+      },
+      {
+        "description": "Run Forge codegen for a draft.",
+        "executionRequired": false,
+        "functionId": "digital.modula.builder.function.draft.generate",
+        "id": "digital.modula.builder.function.draft.generate",
+        "inputSchemaRef": "schemas/draft-id.schema.json",
+        "mode": "declarative",
+        "outputSchemaRef": "schemas/draft.schema.json",
+        "title": "Generate draft"
+      },
+      {
+        "description": "Run Forge validation for a draft.",
+        "executionRequired": false,
+        "functionId": "digital.modula.builder.function.draft.validate",
+        "id": "digital.modula.builder.function.draft.validate",
+        "inputSchemaRef": "schemas/draft-id.schema.json",
+        "mode": "declarative",
+        "outputSchemaRef": "schemas/draft.schema.json",
+        "title": "Validate draft"
+      },
+      {
+        "description": "Revoke an install code. Existing grants keep working; no new redemptions are possible.",
+        "executionRequired": false,
+        "functionId": "digital.modula.builder.function.code.revoke",
+        "id": "digital.modula.builder.function.code.revoke",
+        "inputSchemaRef": "schemas/code-id.schema.json",
+        "mode": "declarative",
+        "outputSchemaRef": "schemas/install-code.schema.json",
+        "title": "Revoke install code"
+      },
+      {
+        "description": "Verify a publisher namespace.",
+        "executionRequired": false,
+        "functionId": "digital.modula.builder.function.namespace.verify",
+        "id": "digital.modula.builder.function.namespace.verify",
+        "inputSchemaRef": "schemas/namespace.schema.json",
+        "mode": "declarative",
+        "outputSchemaRef": "schemas/publisher.schema.json",
+        "title": "Verify namespace"
+      }
+    ],
+    "routes": [
+      {
+        "id": "digital.modula.builder.route.home",
+        "path": "/module/digital.modula.builder",
+        "routeKind": "module",
+        "title": "Builder"
+      },
+      {
+        "id": "digital.modula.builder.route.reviews",
+        "path": "/module/digital.modula.builder/reviews",
+        "routeKind": "module",
+        "title": "Review queue"
+      },
+      {
+        "id": "digital.modula.builder.route.submissions",
+        "path": "/module/digital.modula.builder/submissions",
+        "routeKind": "module",
+        "title": "Submissions"
+      },
+      {
+        "id": "digital.modula.builder.route.enrolment",
+        "path": "/module/digital.modula.builder/enrolment",
+        "routeKind": "module",
+        "title": "Enrolment"
+      },
+      {
+        "id": "digital.modula.builder.route.publishers",
+        "path": "/module/digital.modula.builder/publishers",
+        "routeKind": "module",
+        "title": "Publishers"
+      },
+      {
+        "id": "digital.modula.builder.route.releases",
+        "path": "/module/digital.modula.builder/releases",
+        "routeKind": "module",
+        "title": "Releases"
+      },
+      {
+        "id": "digital.modula.builder.route.resources",
+        "path": "/module/digital.modula.builder/resources",
+        "routeKind": "module",
+        "title": "Resources"
+      },
+      {
+        "id": "digital.modula.builder.route.settings",
+        "path": "/module/digital.modula.builder/settings",
+        "routeKind": "settings",
+        "title": "Builder settings"
+      }
+    ],
+    "settings": [
+      {
+        "id": "digital.modula.builder.settings.main",
+        "schemaRef": "schemas/builder-settings.v1.schema.json",
+        "scope": "installation",
+        "title": "Builder settings"
+      }
+    ],
+    "widgets": [
+      {
+        "description": "Forge drafts awaiting review, across all contribution types.",
+        "id": "digital.modula.builder.widget.review-queue",
+        "title": "Review queue"
+      }
+    ]
+  },
+  "description": "Run the Builder Programme: Forge drafts for every contribution type — modules, games, plugins, extensions, panels and more — the review queue with security review first, enrolments, publishers, releases and builder resources. The programme's own home in the Product Hub.",
+  "extensionProduct": {
+    "contributions": [],
+    "extensionPoints": [],
+    "graphPolicy": {
+      "maxDepth": 8,
+      "maxNodes": 128
+    },
+    "kind": "module",
+    "retention": {
+      "defaultMode": "KEEP_DATA",
+      "metadataNamespace": "digital.modula.builder",
+      "supportsUserChoice": true
+    },
+    "targets": [],
+    "version": "1.0.0"
+  },
+  "extensions": {
+    "marketplace": {
+      "ageRating": "4+",
+      "availableViewIds": [
+        "digital.modula.builder.view.home",
+        "digital.modula.builder.view.reviews",
+        "digital.modula.builder.view.submissions",
+        "digital.modula.builder.view.enrolment",
+        "digital.modula.builder.view.publishers",
+        "digital.modula.builder.view.releases",
+        "digital.modula.builder.view.resources",
+        "digital.modula.builder.view.settings",
+        "digital.modula.builder.view.empty",
+        "digital.modula.builder.view.error"
+      ],
+      "category": "Developer Tools",
+      "inAppPurchases": {
+        "state": "declared",
+        "value": false
+      },
+      "offlineSupport": {
+        "state": "declared",
+        "value": false
+      },
+      "previews": [],
+      "privacy": {
+        "state": "declared",
+        "value": "Account scoped"
+      },
+      "release": {
+        "notes": [
+          "Builder 1.0.0 — the Builder Programme as a first-party module: programme home, Forge review queue, submissions, enrolment status, publishers, releases and builder resources.",
+          "Enrolment stays closed: the module shows enrolment status and never enrols anyone. Signing stays external: the module never holds a signing key and never submits a publish on its own.",
+          "Forge is the universal pipeline: modules, games, plugins, extensions, panels and more go through the same submission and review flow. Every submission passes a security / malicious-code review before it can be approved; third-party submissions (when enrolment opens to them later) get the full review with no exceptions."
+        ],
+        "source": {
+          "asset": "digital.modula.builder-1.0.0.tgz",
+          "provider": "github-release",
+          "tag": "digital.modula.builder-v1.0.0"
+        }
+      },
+      "syncSupport": {
+        "state": "declared",
+        "value": false
+      },
+      "version": "1.0.0"
+    },
+    "moduleStandardManifestPath": "modula.module.json",
+    "releaseChannels": [
+      "development",
+      "founder-alpha"
+    ],
+    "settingsDefaults": {
+      "myDraftIds": [],
+      "myDraftMeta": {},
+      "reviewQueuePageSize": 20,
+      "reviewQueueTypeFilter": "all",
+      "showAllEnrolmentStates": false,
+      "submissionsPageSize": 20
+    },
+    "standard": {
+      "dataSchemaVersion": "1.0.0",
+      "manifestSchemaVersion": "2.1.0",
+      "standardReleaseCommit": "d5a99a4bf1dec789b4d96df5182ae3a95a87f3d7",
+      "standardReleaseTag": "mms-v2.1.0",
+      "standardVersion": "2.1.0"
+    }
+  },
+  "integrity": {
+    "manifestSha256": "17c6d625dccddd6aae0d57010ef7bf345d95176d57c69d9449673fa34c59a808"
+  },
+  "license": {
+    "evidenceIds": [
+      "LICENSE",
+      "README.md",
+      "SECURITY.md"
+    ],
+    "spdx": "LicenseRef-Modula-First-Party",
+    "status": "firstParty"
+  },
+  "lifecycle": {
+    "executionMode": "declarative"
+  },
+  "manifestVersion": 2,
+  "moduleId": "digital.modula.builder",
+  "name": "Builder",
+  "permissions": [
+    {
+      "permission": "routes:register",
+      "reason": "Register the Builder module host routes.",
+      "risk": "medium"
+    },
+    {
+      "permission": "functions:register",
+      "reason": "Register declarative Builder actions (review with security attestation, enrolment, draft, code).",
+      "risk": "high"
+    },
+    {
+      "permission": "events:subscribe",
+      "reason": "Route Builder programme events to the review queue and submissions.",
+      "risk": "medium"
+    },
+    {
+      "permission": "settings:read",
+      "reason": "Read the reviewed Builder settings for this installation.",
+      "risk": "low"
+    },
+    {
+      "permission": "settings:write",
+      "reason": "Update the reviewed Builder settings for this installation.",
+      "risk": "medium"
+    },
+    {
+      "permission": "widgets:register",
+      "reason": "Offer a Builder review-queue widget on the home screen.",
+      "risk": "medium"
+    }
+  ],
+  "publisher": {
+    "displayName": "Modula",
+    "publisherId": "modula",
+    "website": "https://modula.digital"
+  },
+  "sectionVersions": {
+    "accessibility": "2.1.0",
+    "actions": "2.1.0",
+    "ai": "2.1.0",
+    "apis": "2.1.0",
+    "appearance": "2.1.0",
+    "automation": "2.1.0",
+    "backend": "2.1.0",
+    "billing": "2.1.0",
+    "capabilities": "2.1.0",
+    "compatibilityMatrix": "2.1.0",
+    "dependencies": "2.1.0",
+    "diagnostics": "2.1.0",
+    "engines": "2.1.0",
+    "events": "2.1.0",
+    "exports": "2.1.0",
+    "functions": "2.1.0",
+    "hooks": "2.1.0",
+    "identity": "2.1.0",
+    "imports": "2.1.0",
+    "integrations": "2.1.0",
+    "jobs": "2.1.0",
+    "lifecycle": "2.1.0",
+    "localization": "2.1.0",
+    "marketplace": "2.1.0",
+    "metrics": "2.1.0",
+    "migrations": "2.1.0",
+    "navigation": "2.1.0",
+    "notifications": "2.1.0",
+    "offline": "2.1.0",
+    "onboarding": "2.1.0",
+    "optionalDependencies": "2.1.0",
+    "permissions": "2.1.0",
+    "realtime": "2.1.0",
+    "records": "2.1.0",
+    "routes": "2.1.0",
+    "search": "2.1.0",
+    "services": "2.1.0",
+    "settings": "2.1.0",
+    "storage": "2.1.0",
+    "synchronization": "2.1.0",
+    "telemetry": "2.1.0",
+    "ui": "2.1.0",
+    "versioning": "2.1.0",
+    "views": "2.1.0",
+    "widgets": "2.1.0"
+  },
+  "source": {
+    "commit": "0000000000000000000000000000000000000000",
+    "manifestPath": "module.manifest.json",
+    "provider": "github",
+    "releaseAssetName": "digital.modula.builder-1.0.0.tgz",
+    "releaseTag": "digital.modula.builder-v1.0.0",
+    "repository": "modula-mod/modula-builder"
+  },
+  "standardVersion": "2.1.0",
+  "trust": {
+    "requestedLevel": "firstParty"
+  },
+  "version": "1.0.0"
+}
