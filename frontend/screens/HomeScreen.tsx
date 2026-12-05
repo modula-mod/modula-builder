@@ -34,6 +34,8 @@ export function HomeScreen(props: HomeScreenProps) {
     ? `Programme membership: ${programme.state}${programme.stateReason ? ` — ${programme.stateReason}` : ''}`
     : 'Not enrolled in the Builder Programme.'
   const myDrafts = props.myDrafts ?? []
+  const notSubmitted = myDrafts.filter((draft) => draft.status === 'draft')
+  const awaitingSecurity = myDrafts.filter((draft) => draft.status === 'in_review')
   const counts = CONTRIBUTION_TYPES.map((entry) => ({
     type: entry.type,
     label: entry.label,
@@ -47,6 +49,26 @@ export function HomeScreen(props: HomeScreenProps) {
           <Text>Run the Builder Programme: Forge drafts for every contribution type, the review queue, enrolments, publishers, releases and builder resources.</Text>
           <Text variant="subtitle">{membership}</Text>
         </Section>
+        {(notSubmitted.length > 0 || awaitingSecurity.length > 0 || (props.reviewTotal ?? 0) > 0) && (
+          <Section title="Needs attention">
+            <Text variant="subtitle">
+              {props.reviewTotal ?? 0} draft{(props.reviewTotal ?? 0) === 1 ? '' : 's'} awaiting review in the queue.
+            </Text>
+            {notSubmitted.length > 0 && (
+              <Text>
+                {notSubmitted.length} of my draft{notSubmitted.length === 1 ? '' : 's'} not yet submitted — generate,
+                validate, then submit for review.
+              </Text>
+            )}
+            {awaitingSecurity.length > 0 && (
+              <Text>
+                {awaitingSecurity.length} of my draft{awaitingSecurity.length === 1 ? '' : 's'} in review — security
+                review first, then the decision.
+              </Text>
+            )}
+            <Button title="Open review queue" onPress={() => props.navigate?.(BUILDER_PATHS.reviews)} />
+          </Section>
+        )}
         <Section title="Review queue">
           <Text variant="subtitle">
             {props.reviewTotal ?? 0} draft{(props.reviewTotal ?? 0) === 1 ? '' : 's'} awaiting review, across all contribution types.

@@ -51,8 +51,8 @@ export function EnrolmentScreen(props: EnrolmentScreenProps) {
             Enrolment stays closed. This screen shows status only; there is no sign-up action here.
           </Text>
         </Section>
-        {enrolments.length > 0 && (
-          <Section title="Enrolments (admin)">
+        <Section title="Enrolments (admin)">
+          {enrolments.length > 0 ? (
             <List>
               {enrolments.map((enrolment) => (
                 <Row key={enrolment.accountId ?? enrolment.programmeMembershipId ?? enrolment.state}>
@@ -67,8 +67,10 @@ export function EnrolmentScreen(props: EnrolmentScreenProps) {
                 </Row>
               ))}
             </List>
-          </Section>
-        )}
+          ) : (
+            <Text variant="subtitle">No enrolments to review.</Text>
+          )}
+        </Section>
       </Stack>
     </ScreenShell>
   )

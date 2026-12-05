@@ -7,7 +7,7 @@
  * fatal: one bad row never hides the rest. The type filter works on the
  * locally recorded type; drafts the server returns with a type use it.
  */
-import {Button, List, Section, Stack, Tabs, Text} from '@modula/product-ui'
+import {Button, List, Row, Section, Stack, Tabs, Text} from '@modula/product-ui'
 import type {AppContext} from '../app/context.js'
 import type {ScreenState} from '../app/screens.js'
 import {BUILDER_PATHS} from '../lib/routes.js'
@@ -21,6 +21,8 @@ export type SubmissionsScreenProps = {
   failed?: string[]
   typeFilter?: ContributionType | 'all'
   onTypeFilterChange?: (type: ContributionType | 'all') => void
+  sort?: 'oldest' | 'newest'
+  onSortChange?: (sort: 'oldest' | 'newest') => void
   state?: ScreenState | 'ready'
   error?: string
   navigate?: (path: string) => void
@@ -28,8 +30,13 @@ export type SubmissionsScreenProps = {
 
 export function SubmissionsScreen(props: SubmissionsScreenProps) {
   const typeFilter = props.typeFilter ?? 'all'
+  const sort = props.sort ?? 'newest'
   const all = props.drafts ?? []
-  const drafts = typeFilter === 'all' ? all : all.filter((draft) => draft.contributionType === typeFilter)
+  const byType = typeFilter === 'all' ? all : all.filter((draft) => draft.contributionType === typeFilter)
+  const byCreated = (draft: ForgeDraft): string => draft.createdAt ?? draft.draftId
+  const drafts = [...byType].sort((a, b) =>
+    sort === 'newest' ? byCreated(b).localeCompare(byCreated(a)) : byCreated(a).localeCompare(byCreated(b)),
+  )
   const failed = props.failed ?? []
 
   return (
@@ -58,6 +65,10 @@ export function SubmissionsScreen(props: SubmissionsScreenProps) {
             <Button key={entry.type} title={entry.label} onPress={() => props.onTypeFilterChange?.(entry.type)} />
           ))}
         </Tabs>
+        <Row>
+          <Button title="Oldest first" onPress={() => props.onSortChange?.('oldest')} />
+          <Button title="Newest first" onPress={() => props.onSortChange?.('newest')} />
+        </Row>
         <List>
           {drafts.map((draft) => (
             <DraftRow

@@ -13,7 +13,7 @@ import {BUILDER_ACTIONS} from '../frontend/app/actions.js'
 import {BUILDER_NAVIGATION} from '../frontend/app/navigation.js'
 import {BUILDER_SCREEN_COMPONENTS} from '../frontend/app/BuilderApp.js'
 import {BUILDER_RESOURCES} from '../frontend/lib/resources.js'
-import {SECURITY_CHECKLIST, CONTRIBUTION_TYPES} from '../src/types.js'
+import {SECURITY_CHECKLIST, CONTRIBUTION_TYPES, DEFAULT_BUILDER_SETTINGS} from '../src/types.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const manifest = JSON.parse(readFileSync(join(ROOT, 'module.manifest.json'), 'utf8'))
@@ -92,7 +92,7 @@ describe('contribution types and the security checklist', () => {
   })
 
   it('has the bundled resources well-formed', () => {
-    expect(BUILDER_RESOURCES.length).toBeGreaterThanOrEqual(6)
+    expect(BUILDER_RESOURCES.length).toBeGreaterThanOrEqual(10)
     const ids = new Set(BUILDER_RESOURCES.map((resource) => resource.id))
     expect(ids.size).toBe(BUILDER_RESOURCES.length)
     for (const resource of BUILDER_RESOURCES) {
@@ -102,5 +102,24 @@ describe('contribution types and the security checklist', () => {
     }
     expect(ids.has('security-review-checklist')).toBe(true)
     expect(ids.has('contribution-types')).toBe(true)
+    expect(ids.has('permissions-guide')).toBe(true)
+    expect(ids.has('review-workflow')).toBe(true)
+    expect(ids.has('publishing-checklist')).toBe(true)
+    expect(ids.has('troubleshooting')).toBe(true)
+    expect(ids.has('glossary')).toBe(true)
+    expect(new Set(BUILDER_RESOURCES.map((resource) => resource.kind)).size).toBe(4)
+  })
+})
+
+describe('settings defaults', () => {
+  it('has DEFAULT_BUILDER_SETTINGS matching the manifest settingsDefaults', () => {
+    expect(DEFAULT_BUILDER_SETTINGS).toEqual(manifest.extensions.settingsDefaults)
+  })
+
+  it('has a settings schema that accepts the defaults', () => {
+    const schema = JSON.parse(readFileSync(join(ROOT, 'schemas/builder-settings.v1.schema.json'), 'utf8'))
+    for (const key of Object.keys(manifest.extensions.settingsDefaults)) {
+      expect(schema.properties[key]).toBeDefined()
+    }
   })
 })

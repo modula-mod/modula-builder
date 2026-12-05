@@ -20,6 +20,7 @@ import type {
   ForgeDraft,
   SubmitterKind,
 } from '../../src/types.js'
+import {DEFAULT_BUILDER_SETTINGS} from '../../src/types.js'
 
 export type DraftRecord = {
   draftId: string
@@ -35,15 +36,7 @@ export type DraftRecord = {
 
 function emptySettings(): BuilderSettings {
   return {
-    reviewQueuePageSize: 20,
-    submissionsPageSize: 20,
-    showAllEnrolmentStates: false,
-    reviewQueueTypeFilter: 'all',
-    reviewQueueStatusFilter: 'all',
-    reviewQueueSubmitterKindFilter: 'all',
-    reviewQueueSort: 'oldest',
-    displayDensity: 'comfortable',
-    submissionsSort: 'newest',
+    ...DEFAULT_BUILDER_SETTINGS,
     myDraftIds: [],
     myDraftMeta: {},
   }

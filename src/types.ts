@@ -343,3 +343,19 @@ export type BuilderSettings = {
     }
   >
 }
+
+/** The installation defaults for BuilderSettings. The settings schema
+ *  and the manifest's settingsDefaults carry the same values. */
+export const DEFAULT_BUILDER_SETTINGS: BuilderSettings = {
+  reviewQueuePageSize: 20,
+  submissionsPageSize: 20,
+  showAllEnrolmentStates: false,
+  reviewQueueTypeFilter: 'all',
+  reviewQueueStatusFilter: 'all',
+  reviewQueueSubmitterKindFilter: 'all',
+  reviewQueueSort: 'oldest',
+  displayDensity: 'comfortable',
+  submissionsSort: 'newest',
+  myDraftIds: [],
+  myDraftMeta: {},
+}

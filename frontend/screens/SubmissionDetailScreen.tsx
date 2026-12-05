@@ -9,7 +9,7 @@
 import {Button, Detail, Row, Section, Stack, Text} from '@modula/product-ui'
 import type {AppContext} from '../app/context.js'
 import type {ScreenState} from '../app/screens.js'
-import type {ForgeDraft} from '../../src/types.js'
+import type {ForgeDraft, ForgeDraftStatus} from '../../src/types.js'
 import {ContributionTypePill} from '../components/ContributionTypePill.js'
 import {ScreenShell} from '../components/ScreenShell.js'
 import {StatusPill} from '../components/StatusPill.js'
@@ -36,6 +36,15 @@ export function SubmissionDetailScreen(props: SubmissionDetailScreenProps) {
     props.onChanged?.(updated)
   }
 
+  const steps: {status: ForgeDraftStatus; label: string}[] = [
+    {status: 'generated', label: 'Generated'},
+    {status: 'validated', label: 'Validated'},
+    {status: 'in_review', label: 'Submitted for review'},
+    {status: 'approved', label: 'Approved'},
+  ]
+  const stepOrder: ForgeDraftStatus[] = ['draft', 'generated', 'validated', 'in_review', 'approved', 'published']
+  const currentStep = draft ? stepOrder.indexOf(draft.status) : -1
+
   return (
     <ScreenShell state={props.state} error={props.error} emptyTitle="Draft not found" emptyBody="This draft may have been withdrawn.">
       <Stack>
@@ -49,7 +58,35 @@ export function SubmissionDetailScreen(props: SubmissionDetailScreenProps) {
               <ContributionTypePill type={draft.contributionType} />
               <StatusPill status={draft.status} />
               {draft.description && <Text>{draft.description}</Text>}
+              {draft.forkedFrom && (
+                <Text variant="subtitle">
+                  Forked from {draft.forkedFrom.name ?? draft.forkedFrom.contributionId} (
+                  {draft.forkedFrom.contributionType}). The original is untouched.
+                </Text>
+              )}
             </Detail>
+            <Section title="Progress">
+              <Text variant="subtitle">
+                {draft.status === 'rejected'
+                  ? 'Rejected — fix the review feedback and submit a new draft.'
+                  : draft.status === 'published'
+                    ? 'Published.'
+                    : `Step ${Math.max(currentStep, 1)} of ${steps.length + 1}: ${draft.status}.`}
+              </Text>
+              {steps.map((step, index) => {
+                const reached = currentStep > index + 1 || draft.status === 'published'
+                const current = currentStep === index + 1
+                return (
+                  <Row key={step.status}>
+                    <Text>
+                      {reached ? '✓ ' : current ? '→ ' : '· '}
+                      {step.label}
+                    </Text>
+                    <Text variant="subtitle">{current ? 'Current step' : reached ? 'Done' : 'Not yet'}</Text>
+                  </Row>
+                )
+              })}
+            </Section>
             <Section title="Forge">
               <Row>
                 <Text>Package hash</Text>
