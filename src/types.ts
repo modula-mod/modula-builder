@@ -413,6 +413,8 @@ export type BuilderProject = {
   version: string
   description: string
   blocks: BuilderBlock[]
+  /** Fork attribution, when this project was forked from another contribution. */
+  forkedFrom?: {contributionType: ContributionType; contributionId: string; name?: string} | undefined
   createdAt: string
   updatedAt: string
 }

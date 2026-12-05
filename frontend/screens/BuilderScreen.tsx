@@ -66,6 +66,7 @@ export function BuilderScreen(props: BuilderScreenProps) {
       contributionType: body.contributionType,
       contributionId: body.contributionId,
       submitterKind: 'firstParty',
+      ...(project.forkedFrom ? {forkedFrom: project.forkedFrom} : {}),
     })
     props.onSubmitted?.(draft)
   }

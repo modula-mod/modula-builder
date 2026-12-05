@@ -9,7 +9,8 @@
 import {Button, Detail, Row, Section, Stack, Text} from '@modula/product-ui'
 import type {AppContext} from '../app/context.js'
 import type {ScreenState} from '../app/screens.js'
-import type {ForgeDraft, ForgeDraftStatus} from '../../src/types.js'
+import type {BuilderProject, ForgeDraft, ForgeDraftStatus} from '../../src/types.js'
+import {forkAttribution, forkDraftBody, forkProject} from '../lib/fork.js'
 import {ContributionTypePill} from '../components/ContributionTypePill.js'
 import {ScreenShell} from '../components/ScreenShell.js'
 import {StatusPill} from '../components/StatusPill.js'
@@ -20,6 +21,8 @@ export type SubmissionDetailScreenProps = {
   state?: ScreenState | 'ready'
   error?: string
   onChanged?: (draft: ForgeDraft) => void
+  onForked?: (draft: ForgeDraft) => void
+  onForkIntoBuilder?: (project: BuilderProject) => void
 }
 
 export function SubmissionDetailScreen(props: SubmissionDetailScreenProps) {
@@ -34,6 +37,26 @@ export function SubmissionDetailScreen(props: SubmissionDetailScreenProps) {
           ? await props.context.api.validateDraft(draft.draftId)
           : await props.context.api.submitDraft(draft.draftId)
     props.onChanged?.(updated)
+  }
+
+  async function fork(): Promise<void> {
+    if (!draft) return
+    const body = forkDraftBody(draft)
+    const created = await props.context.api.createDraft(body)
+    props.context.drafts.add({
+      draftId: created.draftId,
+      contributionType: body.contributionType,
+      contributionId: body.contributionId,
+      submitterKind: 'firstParty',
+      permissions: body.permissions,
+      forkedFrom: forkAttribution(draft),
+    })
+    props.onForked?.(created)
+  }
+
+  function forkIntoBuilder(): void {
+    if (!draft) return
+    props.onForkIntoBuilder?.(forkProject(draft))
   }
 
   const steps: {status: ForgeDraftStatus; label: string}[] = [
@@ -110,6 +133,14 @@ export function SubmissionDetailScreen(props: SubmissionDetailScreenProps) {
                   ? 'Approved — ready for the signing ceremony.'
                   : `Status: ${draft.status}. Publish opens after approval.`}
               </Text>
+            </Section>
+            <Section title="Fork">
+              <Text>
+                Fork this contribution into your own draft, then remix and customize it. The fork is clearly
+                attributed to the original; the original is untouched, and the fork never inherits its approval.
+              </Text>
+              <Button title="Fork" onPress={() => void fork()} />
+              <Button title="Fork into builder" onPress={() => forkIntoBuilder()} />
             </Section>
           </>
         )}

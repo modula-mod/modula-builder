@@ -27,7 +27,8 @@
 import {Button, Detail, Field, Row, Section, Stack, Text} from '@modula/product-ui'
 import type {AppContext} from '../app/context.js'
 import type {ScreenState} from '../app/screens.js'
-import type {ForgeDraft, SecurityReview} from '../../src/types.js'
+import type {BuilderProject, ForgeDraft, SecurityReview} from '../../src/types.js'
+import {forkAttribution, forkDraftBody, forkProject} from '../lib/fork.js'
 import {ContributionTypePill} from '../components/ContributionTypePill.js'
 import {PermissionsSection} from '../components/PermissionsSection.js'
 import {ScreenShell} from '../components/ScreenShell.js'
@@ -47,6 +48,8 @@ export type ReviewDetailScreenProps = {
   state?: ScreenState | 'ready'
   error?: string
   onDecided?: (draft: ForgeDraft) => void
+  onForked?: (draft: ForgeDraft) => void
+  onForkIntoBuilder?: (project: BuilderProject) => void
 }
 
 export function ReviewDetailScreen(props: ReviewDetailScreenProps) {
@@ -69,6 +72,26 @@ export function ReviewDetailScreen(props: ReviewDetailScreenProps) {
     if (!draft || !reason.trim()) return
     const decided = await props.context.api.decideReview(draft.draftId, 'reject', reason, securityReview)
     props.onDecided?.(decided)
+  }
+
+  async function fork(): Promise<void> {
+    if (!draft) return
+    const body = forkDraftBody(draft)
+    const created = await props.context.api.createDraft(body)
+    props.context.drafts.add({
+      draftId: created.draftId,
+      contributionType: body.contributionType,
+      contributionId: body.contributionId,
+      submitterKind: 'firstParty',
+      permissions: body.permissions,
+      forkedFrom: forkAttribution(draft),
+    })
+    props.onForked?.(created)
+  }
+
+  function forkIntoBuilder(): void {
+    if (!draft) return
+    props.onForkIntoBuilder?.(forkProject(draft))
   }
 
   return (
@@ -144,6 +167,14 @@ export function ReviewDetailScreen(props: ReviewDetailScreenProps) {
                   around it.
                 </Text>
               )}
+            </Section>
+            <Section title="Fork">
+              <Text>
+                Fork this contribution into your own draft, then remix and customize it. The fork is clearly
+                attributed to the original; the original is untouched, and the fork never inherits its approval.
+              </Text>
+              <Button title="Fork" onPress={() => void fork()} />
+              <Button title="Fork into builder" onPress={() => forkIntoBuilder()} />
             </Section>
           </>
         )}
