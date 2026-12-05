@@ -159,6 +159,15 @@ export type ForgeReview = {
   decidedAt?: string
 }
 
+/** One declared permission: what the package asks for, and why it needs
+ *  it. Every permission a contribution declares must carry a reason —
+ *  the security checklist item `permissions-match` is answered against
+ *  this list (see `PermissionsSection`). */
+export type DraftPermission = {
+  permission: string
+  reason: string
+}
+
 export type ForgeDraft = {
   draftId: string
   moduleId: string
@@ -183,6 +192,15 @@ export type ForgeDraft = {
   submitterKind?: SubmitterKind | undefined
   /** The security / malicious-code review attestation, once done. */
   securityReview?: SecurityReview | undefined
+  /** The permissions the draft declares, each with its reason. Present
+   *  on drafts the module created (recorded locally and sent in the
+   *  create body); absent on older server drafts, which the review UI
+   *  reports as "not returned by the server". */
+  permissions?: DraftPermission[] | undefined
+  /** Fork attribution: this draft was forked from another contribution.
+   *  Recorded locally; the fork is a new draft with its own id, clearly
+   *  attributed to the original. */
+  forkedFrom?: {contributionType: ContributionType; contributionId: string; name?: string} | undefined
 }
 
 /** What the NewSubmission form collects. The API client maps
@@ -195,7 +213,7 @@ export type ForgeDraftCreateBody = {
   version: string
   name: string
   description: string
-  permissions: {permission: string; reason: string}[]
+  permissions: DraftPermission[]
   collections?: {id: string; title: string}[]
   functions?: {
     id: string
@@ -295,6 +313,16 @@ export type BuilderSettings = {
   showAllEnrolmentStates: boolean
   /** Review queue filter: one contribution type, or 'all'. */
   reviewQueueTypeFilter: ContributionType | 'all'
+  /** Review queue filter: one draft status, or 'all'. */
+  reviewQueueStatusFilter: ForgeDraftStatus | 'all'
+  /** Review queue filter: one submitter kind, or 'all'. */
+  reviewQueueSubmitterKindFilter: SubmitterKind | 'all'
+  /** Review queue sort order. */
+  reviewQueueSort: 'oldest' | 'newest'
+  /** Display density for lists. */
+  displayDensity: 'comfortable' | 'compact'
+  /** Submissions sort order. */
+  submissionsSort: 'oldest' | 'newest'
   /** Forge draft IDs this module created, newest first. Resolved one by
    *  one through GET /v1/forge/drafts/:id — there is no list endpoint yet. */
   myDraftIds: string[]
@@ -302,5 +330,16 @@ export type BuilderSettings = {
    *  type and id, keyed by draftId. Recorded locally because the server
    *  does not accept contributionType yet; once it does, this becomes a
    *  cache of what the server returns. */
-  myDraftMeta: Record<string, {contributionType: ContributionType; contributionId: string; submitterKind?: SubmitterKind | undefined}>
+  myDraftMeta: Record<
+    string,
+    {
+      contributionType: ContributionType
+      contributionId: string
+      submitterKind?: SubmitterKind | undefined
+      /** The permissions the draft declares, as sent in the create body. */
+      permissions?: DraftPermission[] | undefined
+      /** Fork attribution, when this draft was forked from another contribution. */
+      forkedFrom?: {contributionType: ContributionType; contributionId: string; name?: string} | undefined
+    }
+  >
 }

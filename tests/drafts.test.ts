@@ -102,4 +102,41 @@ describe('DraftStore', () => {
     expect(store.filterByType(drafts, 'all')).toHaveLength(2)
     expect(store.filterByType(drafts, 'plugin')).toHaveLength(0)
   })
+
+  it('records declared permissions and fork attribution, and merges them on resolve', async () => {
+    const store = new DraftStore(apiWithDrafts({[GAME.draftId]: GAME}), emptySettings())
+    store.add({
+      draftId: GAME.draftId,
+      contributionType: 'game',
+      contributionId: 'digital.modula.games.moliboo-hop',
+      permissions: [{permission: 'routes:register', reason: 'Register the game routes.'}],
+      forkedFrom: {contributionType: 'game', contributionId: 'digital.modula.games.orbit-arena', name: 'Orbit Arena'},
+    })
+    const meta = store.currentSettings.myDraftMeta[GAME.draftId]
+    expect(meta?.permissions).toEqual([{permission: 'routes:register', reason: 'Register the game routes.'}])
+    expect(meta?.forkedFrom).toEqual({
+      contributionType: 'game',
+      contributionId: 'digital.modula.games.orbit-arena',
+      name: 'Orbit Arena',
+    })
+    const resolved = await store.resolveOne(GAME.draftId)
+    expect(resolved.permissions).toEqual([{permission: 'routes:register', reason: 'Register the game routes.'}])
+    expect(resolved.forkedFrom?.contributionId).toBe('digital.modula.games.orbit-arena')
+  })
+
+  it('prefers the server permissions once the server returns them', async () => {
+    const serverDraft: ForgeDraft = {
+      ...GAME,
+      permissions: [{permission: 'storage:read', reason: 'Read saved games.'}],
+    }
+    const store = new DraftStore(apiWithDrafts({[GAME.draftId]: serverDraft}), emptySettings())
+    store.add({
+      draftId: GAME.draftId,
+      contributionType: 'game',
+      contributionId: 'digital.modula.games.moliboo-hop',
+      permissions: [{permission: 'routes:register', reason: 'Register the game routes.'}],
+    })
+    const resolved = await store.resolveOne(GAME.draftId)
+    expect(resolved.permissions).toEqual([{permission: 'storage:read', reason: 'Read saved games.'}])
+  })
 })
