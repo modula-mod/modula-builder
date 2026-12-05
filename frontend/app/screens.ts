@@ -34,6 +34,20 @@ export const BUILDER_SCREENS: ScreenEntry[] = [
     states: ALL_STATES,
   },
   {
+    id: 'builder',
+    title: 'Build',
+    description: 'The visual builder: pick the contribution type, add blocks from the palette, arrange them on the canvas, edit properties, preview live, and submit as a Forge draft.',
+    path: BUILDER_PATHS.builder,
+    states: ALL_STATES,
+  },
+  {
+    id: 'builder-chat',
+    title: 'AI chat to build',
+    description: 'Describe what you want in natural language and the AI generates the structure — it appears on the canvas for refinement by chat or visually. The provider is pluggable (Nodus, a Moliboo, or an external model); the stub is a placeholder.',
+    path: BUILDER_PATHS.builderChat,
+    states: ALL_STATES,
+  },
+  {
     id: 'reviews',
     title: 'Review queue',
     description: 'Forge drafts awaiting review, across all contribution types. Filter by type and by submitter kind; third-party drafts are badged.',

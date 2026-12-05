@@ -359,3 +359,76 @@ export const DEFAULT_BUILDER_SETTINGS: BuilderSettings = {
   myDraftIds: [],
   myDraftMeta: {},
 }
+
+/* ------------------------------------------------------------------ *
+ * The builder — the visual builder capability (Builder 1.1).
+ *
+ * A BuilderProject is the working copy of a contribution being composed
+ * in the visual builder: a contribution type, an identity (id, version,
+ * name), and an ordered list of blocks on the canvas. The project is
+ * local until it is submitted as a Forge draft (see
+ * `frontend/lib/builder.ts` `projectToDraftBody`); the packaging of
+ * blocks into a real package is a server follow-up (the Forge packaging
+ * template for builder projects does not exist yet).
+ *
+ * The AI chat generates a plan (AiBuildPlan) — a summary and the blocks
+ * it proposes — which the builder appends to the canvas for refinement
+ * by chat or visually. The provider behind the chat is pluggable (see
+ * `frontend/lib/ai-provider.ts`); the model wiring is a separate
+ * decision, so no provider is hard-coded here.
+ * ------------------------------------------------------------------ */
+
+/** The block kinds the canvas can hold. A kind is available for some
+ *  contribution types and not others (see BLOCK_KINDS in
+ *  `frontend/lib/builder.ts`). */
+export type BuilderBlockKind =
+  | 'heading'
+  | 'text'
+  | 'button'
+  | 'image'
+  | 'list'
+  | 'card'
+  | 'form'
+  | 'stats'
+  | 'chat'
+  | 'game-canvas'
+  | 'leaderboard'
+
+/** One block on the canvas. `props` are the block's editable properties
+ *  (text, label, items) — plain strings, so the block renders the same
+ *  on web, Android and iOS through the product-ui vocabulary. */
+export type BuilderBlock = {
+  id: string
+  kind: BuilderBlockKind
+  label: string
+  props: Record<string, string>
+}
+
+/** A builder project — the working copy of a contribution. */
+export type BuilderProject = {
+  projectId: string
+  contributionType: ContributionType
+  name: string
+  contributionId: string
+  version: string
+  description: string
+  blocks: BuilderBlock[]
+  createdAt: string
+  updatedAt: string
+}
+
+/** One message in the AI chat. */
+export type AiChatMessage = {
+  id: string
+  role: 'user' | 'assistant'
+  text: string
+  createdAt: string
+}
+
+/** What the AI generates: a summary in plain words and the blocks it
+ *  proposes. The builder appends the blocks to the canvas; the user
+ *  refines them by chat or visually. */
+export type AiBuildPlan = {
+  summary: string
+  blocks: BuilderBlock[]
+}

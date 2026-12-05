@@ -28,8 +28,8 @@ describe('Builder module manifest', () => {
     expect(Object.values(manifest.sectionVersions).every((version) => version === '2.1.0')).toBe(true)
   })
 
-  it('declares 8 routes, 9 functions, 1 settings contribution and 1 widget', () => {
-    expect(manifest.contributions.routes).toHaveLength(8)
+  it('declares 9 routes, 9 functions, 1 settings contribution and 1 widget', () => {
+    expect(manifest.contributions.routes).toHaveLength(9)
     expect(manifest.contributions.functions).toHaveLength(9)
     expect(manifest.contributions.settings).toHaveLength(1)
     expect(manifest.contributions.widgets).toHaveLength(1)

@@ -13,6 +13,8 @@ export const BUILDER_BASE = `/module/${MODULE_ID}`
 
 export const BUILDER_PATHS = {
   home: BUILDER_BASE,
+  builder: `${BUILDER_BASE}/builder`,
+  builderChat: `${BUILDER_BASE}/builder/chat`,
   reviews: `${BUILDER_BASE}/reviews`,
   reviewDetail: (draftId: string): string => `${BUILDER_BASE}/reviews/${draftId}`,
   submissions: `${BUILDER_BASE}/submissions`,

@@ -10,6 +10,16 @@
       "presentation": "push"
     },
     {
+      "path": "/module/digital.modula.builder/builder",
+      "screenId": "builder",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/builder/chat",
+      "screenId": "builder-chat",
+      "presentation": "push"
+    },
+    {
       "path": "/module/digital.modula.builder/reviews",
       "screenId": "reviews",
       "presentation": "push"
@@ -66,6 +76,34 @@
       "title": "Builder",
       "description": "Programme home: my membership, the review queue at a glance, my submissions by contribution type, and the programme sections.",
       "path": "/module/digital.modula.builder",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "builder",
+      "title": "Build",
+      "description": "The visual builder: pick the contribution type, add blocks from the palette, arrange them on the canvas, edit properties, preview live, and submit as a Forge draft.",
+      "path": "/module/digital.modula.builder/builder",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "builder-chat",
+      "title": "AI chat to build",
+      "description": "Describe what you want in natural language and the AI generates the structure — it appears on the canvas for refinement by chat or visually. The provider is pluggable (Nodus, a Moliboo, or an external model); the stub is a placeholder.",
+      "path": "/module/digital.modula.builder/builder/chat",
       "states": [
         "loading",
         "empty",
@@ -303,6 +341,11 @@
         "id": "home",
         "title": "Builder",
         "path": "/module/digital.modula.builder"
+      },
+      {
+        "id": "builder",
+        "title": "Build",
+        "path": "/module/digital.modula.builder/builder"
       },
       {
         "id": "reviews",

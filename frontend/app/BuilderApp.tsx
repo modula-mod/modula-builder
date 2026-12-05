@@ -17,6 +17,8 @@ import {BUILDER_SCREENS} from './screens.js'
 import {BUILDER_ACTIONS} from './actions.js'
 import {BUILDER_NAVIGATION} from './navigation.js'
 import {HomeScreen} from '../screens/HomeScreen.js'
+import {BuilderScreen} from '../screens/BuilderScreen.js'
+import {BuilderChatScreen} from '../screens/BuilderChatScreen.js'
 import {ReviewsScreen} from '../screens/ReviewsScreen.js'
 import {ReviewDetailScreen} from '../screens/ReviewDetailScreen.js'
 import {SubmissionsScreen} from '../screens/SubmissionsScreen.js'
@@ -30,6 +32,8 @@ import {SettingsScreen} from '../screens/SettingsScreen.js'
 
 export const BUILDER_SCREEN_COMPONENTS = {
   home: HomeScreen,
+  builder: BuilderScreen,
+  'builder-chat': BuilderChatScreen,
   reviews: ReviewsScreen,
   'review-detail': ReviewDetailScreen,
   submissions: SubmissionsScreen,

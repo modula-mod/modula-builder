@@ -114,6 +114,12 @@
         "title": "Builder"
       },
       {
+        "id": "digital.modula.builder.route.builder",
+        "path": "/module/digital.modula.builder/builder",
+        "routeKind": "module",
+        "title": "Build"
+      },
+      {
         "id": "digital.modula.builder.route.reviews",
         "path": "/module/digital.modula.builder/reviews",
         "routeKind": "module",
@@ -263,7 +269,7 @@
     }
   },
   "integrity": {
-    "manifestSha256": "c37ad8f679db8c5fa6388a29cb7294f32f8ab88ca7bfef058a69459f6aea857b"
+    "manifestSha256": "d51a744241e3faa034443dc2cf08b4c60562a3e9c002fd41e25caf8efc3f419b"
   },
   "license": {
     "evidenceIds": [

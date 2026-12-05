@@ -18,6 +18,7 @@ export const BUILDER_NAVIGATION: {kind: 'tabs'; items: NavigationItem[]} = {
   kind: 'tabs',
   items: [
     {id: 'home', title: 'Builder', path: BUILDER_PATHS.home},
+    {id: 'builder', title: 'Build', path: BUILDER_PATHS.builder},
     {id: 'reviews', title: 'Review queue', path: BUILDER_PATHS.reviews},
     {id: 'submissions', title: 'Submissions', path: BUILDER_PATHS.submissions},
     {id: 'enrolment', title: 'Enrolment', path: BUILDER_PATHS.enrolment},
