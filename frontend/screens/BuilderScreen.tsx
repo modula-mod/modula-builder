@@ -21,10 +21,12 @@ import {BUILDER_PATHS} from '../lib/routes.js'
 import {
   addBlock,
   moveBlock,
+  packagingTemplateForType,
   paletteForType,
   projectToDraftBody,
   removeBlock,
   setProjectType,
+  TYPE_REQUIREMENTS,
   updateBlock,
   validateBuilderProject,
 } from '../lib/builder.js'
@@ -48,6 +50,8 @@ export function BuilderScreen(props: BuilderScreenProps) {
   const selected = project?.blocks.find((block) => block.id === props.selectedBlockId)
   const errors = project ? validateBuilderProject(project) : []
   const palette = project ? paletteForType(project.contributionType) : []
+  const template = project ? packagingTemplateForType(project.contributionType) : undefined
+  const requirement = project ? TYPE_REQUIREMENTS.find((entry) => entry.type === project.contributionType) : undefined
 
   function set(patch: Partial<BuilderProject>): void {
     if (project) props.onProjectChange?.({...project, ...patch, updatedAt: new Date().toISOString()})
@@ -83,6 +87,12 @@ export function BuilderScreen(props: BuilderScreenProps) {
                     />
                   ))}
                 </Tabs>
+                {template && (
+                  <Text variant="subtitle">
+                    Packaging template: {template.label} ({template.templateId}) — {template.description}
+                  </Text>
+                )}
+                {requirement?.message && <Text variant="subtitle">This type needs: {requirement.message}</Text>}
                 <Field label="Name" value={project.name} onChange={(value) => set({name: value})} placeholder="My contribution" />
                 <Field label="Identifier" value={project.contributionId} onChange={(value) => set({contributionId: value})} placeholder="digital.modula.example" />
                 <Field label="Version" value={project.version} onChange={(value) => set({version: value})} placeholder="1.0.0" />
@@ -91,6 +101,7 @@ export function BuilderScreen(props: BuilderScreenProps) {
             </Form>
             <Section title="Palette">
               <Text>{palette.length} block kinds for a {project.contributionType}.</Text>
+              <Button title="Browse packages" onPress={() => props.navigate?.(BUILDER_PATHS.packages)} />
               <List>
                 {palette.map((entry) => (
                   <Row key={entry.kind}>

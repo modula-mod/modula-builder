@@ -48,6 +48,13 @@ export const BUILDER_SCREENS: ScreenEntry[] = [
     states: ALL_STATES,
   },
   {
+    id: 'packages',
+    title: 'Packages',
+    description: 'The builder library: curated packages of ready-made components and blocks. Browse by type, search, open a package, and drop a component into the current project.',
+    path: BUILDER_PATHS.packages,
+    states: ALL_STATES,
+  },
+  {
     id: 'reviews',
     title: 'Review queue',
     description: 'Forge drafts awaiting review, across all contribution types. Filter by type and by submitter kind; third-party drafts are badged.',

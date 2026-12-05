@@ -27,12 +27,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const manifest = JSON.parse(readFileSync(join(ROOT, 'module.manifest.json'), 'utf8'))
 
 describe('frontend registries', () => {
-  it('has 13 routes, 13 screens and 9 actions', () => {
-    // 13 routes: the 9 top-level routes in the manifest plus the 4
+  it('has 14 routes, 14 screens and 9 actions', () => {
+    // 14 routes: the 10 top-level routes in the manifest plus the 4
     // frontend-internal routes (review, submission, new submission,
     // builder chat).
-    expect(BUILDER_ROUTES).toHaveLength(13)
-    expect(BUILDER_SCREENS).toHaveLength(13)
+    expect(BUILDER_ROUTES).toHaveLength(14)
+    expect(BUILDER_SCREENS).toHaveLength(14)
     expect(BUILDER_ACTIONS).toHaveLength(9)
   })
 
@@ -69,11 +69,12 @@ describe('frontend registries', () => {
     }
   })
 
-  it('has the navigation covering the 9 top-level sections', () => {
+  it('has the navigation covering the 10 top-level sections', () => {
     expect(BUILDER_NAVIGATION.kind).toBe('tabs')
-    expect(BUILDER_NAVIGATION.items).toHaveLength(9)
+    expect(BUILDER_NAVIGATION.items).toHaveLength(10)
     expect(BUILDER_NAVIGATION.items[1]!.id).toBe('builder')
-    expect(BUILDER_NAVIGATION.items[2]!.id).toBe('reviews')
+    expect(BUILDER_NAVIGATION.items[2]!.id).toBe('packages')
+    expect(BUILDER_NAVIGATION.items[3]!.id).toBe('reviews')
   })
 
   it('has the screen routes matching the manifest routes', () => {

@@ -14,6 +14,7 @@ export const BUILDER_ROUTES: RouteDeclaration[] = [
   route(BUILDER_PATHS.home, 'home'),
   route(BUILDER_PATHS.builder, 'builder'),
   route(BUILDER_PATHS.builderChat, 'builder-chat'),
+  route(BUILDER_PATHS.packages, 'packages'),
   route(BUILDER_PATHS.reviews, 'reviews'),
   route(BUILDER_PATHS.reviewDetail(':draftId'), 'review-detail', {presentation: 'sheet'}),
   route(BUILDER_PATHS.submissions, 'submissions'),

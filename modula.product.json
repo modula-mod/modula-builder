@@ -44,8 +44,8 @@
     "notes": "Builder 1.0.0 — the Builder Programme as a first-party module: programme home, Forge review queue with security review first, submissions for every contribution type, enrolment status, publishers, releases and builder resources. Forge is the universal pipeline for modules, games, plugins, extensions, panels and more. Enrolment stays closed and signing stays external.",
     "provenance": {
       "frontendCommit": "0000000000000000000000000000000000000000",
-      "frontendSha256": "110ec237048ae58e3f74bca02c66a2b32a0c34b7c8ee50c97ca9a63971b737f8",
-      "manifestSha256": "d51a744241e3faa034443dc2cf08b4c60562a3e9c002fd41e25caf8efc3f419b",
+      "frontendSha256": "2de175fdc20a6b684fb0bd838284402ce0053fbb8d1cfef2be1541fbfe1b43a3",
+      "manifestSha256": "9ca2524463094ebb0c04ca759dabaa5175a5cf96b00afb3bb5f9d8aba97f44f1",
       "sourceCommit": "0000000000000000000000000000000000000000"
     }
   },

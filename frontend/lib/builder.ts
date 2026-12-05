@@ -52,6 +52,46 @@ export function paletteForType(type: ContributionType): BlockKindEntry[] {
   return BLOCK_KINDS.filter((entry) => entry.types.includes(type))
 }
 
+/** The packaging template the type picker drives. The template is
+ *  recorded on the project and shown on the builder; the server
+ *  applies it when the draft is generated (the Forge packaging
+ *  template for builder projects does not exist yet — until it does,
+ *  the template is a declaration, not an applied build). */
+export const PACKAGING_TEMPLATES: {type: ContributionType; templateId: string; label: string; description: string}[] = [
+  {type: 'module', templateId: 'forge-module-1.0', label: 'Module template', description: 'A module package: manifest, frontend, functions, settings.'},
+  {type: 'game', templateId: 'forge-game-1.0', label: 'Game template', description: 'A game package: manifest, game canvas, leaderboard, settings.'},
+  {type: 'plugin', templateId: 'forge-plugin-1.0', label: 'Plugin template', description: 'A plugin package: manifest, hooks, functions.'},
+  {type: 'extension', templateId: 'forge-extension-1.0', label: 'Extension template', description: 'An extension package: manifest, host surface, functions.'},
+  {type: 'panel', templateId: 'forge-panel-1.0', label: 'Panel template', description: 'A panel package: manifest, panel surface, widgets.'},
+  {type: 'other', templateId: 'forge-other-1.0', label: 'Other template', description: 'A generic package: manifest and frontend.'},
+]
+
+export function packagingTemplateForType(type: ContributionType): {templateId: string; label: string; description: string} {
+  return PACKAGING_TEMPLATES.find((entry) => entry.type === type) ?? PACKAGING_TEMPLATES[PACKAGING_TEMPLATES.length - 1]!
+}
+
+/** The type-specific checks: what a build of this type must contain
+ *  beyond "not empty". A game is not a game without a play area; an
+ *  extension is not an extension without something interactive. */
+export const TYPE_REQUIREMENTS: {type: ContributionType; requiredKinds: BuilderBlockKind[]; anyOfKinds: BuilderBlockKind[]; message: string}[] = [
+  {
+    type: 'game',
+    requiredKinds: ['game-canvas'],
+    anyOfKinds: [],
+    message: 'A game needs a game canvas — the play area.',
+  },
+  {
+    type: 'extension',
+    requiredKinds: [],
+    anyOfKinds: ['button', 'form', 'chat', 'list'],
+    message: 'An extension needs something interactive — a button, a form, a chat or a list.',
+  },
+  {type: 'module', requiredKinds: [], anyOfKinds: [], message: ''},
+  {type: 'plugin', requiredKinds: [], anyOfKinds: [], message: ''},
+  {type: 'panel', requiredKinds: [], anyOfKinds: [], message: ''},
+  {type: 'other', requiredKinds: [], anyOfKinds: [], message: ''},
+]
+
 /** The default properties for a new block of a kind. */
 export function defaultBlockProps(kind: BuilderBlockKind): Record<string, string> {
   switch (kind) {
@@ -163,6 +203,15 @@ export function validateBuilderProject(project: BuilderProject): string[] {
   if (!project.contributionId.trim()) errors.push('The project needs an identifier.')
   if (!/^\d+\.\d+\.\d+$/.test(project.version.trim())) errors.push('Version is not a valid semver (three numbers, for example 1.0.0).')
   if (project.blocks.length === 0) errors.push('The canvas is empty — add a block from the palette, or ask the AI chat to build one.')
+  const requirement = TYPE_REQUIREMENTS.find((entry) => entry.type === project.contributionType)
+  if (requirement) {
+    for (const kind of requirement.requiredKinds) {
+      if (!project.blocks.some((block) => block.kind === kind)) errors.push(requirement.message)
+    }
+    if (requirement.anyOfKinds.length > 0 && !project.blocks.some((block) => requirement.anyOfKinds.includes(block.kind))) {
+      errors.push(requirement.message)
+    }
+  }
   for (const block of project.blocks) {
     if (!paletteForType(project.contributionType).some((entry) => entry.kind === block.kind)) {
       errors.push(`Block “${block.label}” is not available for a ${project.contributionType}.`)

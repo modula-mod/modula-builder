@@ -8,6 +8,7 @@ import {
   applyAiPlan,
   createProject,
   moveBlock,
+  packagingTemplateForType,
   paletteForType,
   projectToDraftBody,
   removeBlock,
@@ -15,6 +16,7 @@ import {
   updateBlock,
   validateBuilderProject,
 } from '../frontend/lib/builder.js'
+import {addTemplateToProject, BUILTIN_PACKAGES, packagesForType, searchPackages} from '../frontend/lib/packages.js'
 import {StubAiProvider} from '../frontend/lib/ai-provider.js'
 import type {BuilderProject} from '../src/types.js'
 
@@ -94,6 +96,63 @@ describe('the canvas', () => {
     expect(body.description).toContain('2 blocks')
     expect(body.description).toContain('Heading')
     expect(body.description).toContain('List')
+  })
+})
+
+describe('the universal builder — type-specific checks and templates', () => {
+  it('requires a game canvas for a game, and something interactive for an extension', () => {
+    const game = addBlock(createProject('game', 'Arena', 'digital.modula.games.arena', '1.0.0'), 'heading')
+    expect(validateBuilderProject(game)).toContain('A game needs a game canvas — the play area.')
+    const gameWithCanvas = addBlock(game, 'game-canvas')
+    expect(validateBuilderProject(gameWithCanvas)).toEqual([])
+    const extension = addBlock(createProject('extension', 'Ext', 'digital.modula.ext', '1.0.0'), 'text')
+    expect(validateBuilderProject(extension)).toContain(
+      'An extension needs something interactive — a button, a form, a chat or a list.',
+    )
+    const extensionWithButton = addBlock(extension, 'button')
+    expect(validateBuilderProject(extensionWithButton)).toEqual([])
+  })
+
+  it('drives the packaging template from the type', () => {
+    expect(packagingTemplateForType('module').templateId).toBe('forge-module-1.0')
+    expect(packagingTemplateForType('game').templateId).toBe('forge-game-1.0')
+    expect(packagingTemplateForType('plugin').templateId).toBe('forge-plugin-1.0')
+    expect(packagingTemplateForType('extension').templateId).toBe('forge-extension-1.0')
+    expect(packagingTemplateForType('panel').templateId).toBe('forge-panel-1.0')
+    expect(packagingTemplateForType('other').templateId).toBe('forge-other-1.0')
+  })
+})
+
+describe('the packages library', () => {
+  it('has four curated packages with unique templates', () => {
+    expect(BUILTIN_PACKAGES).toHaveLength(4)
+    const templateIds = BUILTIN_PACKAGES.flatMap((entry) => entry.templates.map((template) => template.templateId))
+    expect(new Set(templateIds).size).toBe(templateIds.length)
+    expect(BUILTIN_PACKAGES.map((entry) => entry.packageId)).toContain('ui-blocks')
+    expect(BUILTIN_PACKAGES.map((entry) => entry.packageId)).toContain('game-components')
+  })
+
+  it('filters packages by contribution type', () => {
+    expect(packagesForType('game').map((entry) => entry.packageId)).toContain('game-components')
+    expect(packagesForType('game').map((entry) => entry.packageId)).not.toContain('forms-and-chat')
+    expect(packagesForType('module').map((entry) => entry.packageId)).toContain('ui-blocks')
+    expect(packagesForType('all')).toHaveLength(4)
+  })
+
+  it('searches packages by name, component or description', () => {
+    expect(searchPackages(BUILTIN_PACKAGES, 'leaderboard')).toHaveLength(1)
+    expect(searchPackages(BUILTIN_PACKAGES, 'leaderboard')[0]!.packageId).toBe('game-components')
+    expect(searchPackages(BUILTIN_PACKAGES, 'no-such-package')).toHaveLength(0)
+    expect(searchPackages(BUILTIN_PACKAGES, '')).toHaveLength(4)
+  })
+
+  it('drops a template into a project as a block', () => {
+    const template = BUILTIN_PACKAGES[0]!.templates.find((entry) => entry.kind === 'button')!
+    const p = addTemplateToProject(project(), template)
+    expect(p.blocks).toHaveLength(1)
+    expect(p.blocks[0]!.kind).toBe('button')
+    expect(p.blocks[0]!.label).toBe(template.label)
+    expect(p.blocks[0]!.props).toEqual(template.defaultProps)
   })
 })
 

@@ -20,6 +20,11 @@
       "presentation": "push"
     },
     {
+      "path": "/module/digital.modula.builder/packages",
+      "screenId": "packages",
+      "presentation": "push"
+    },
+    {
       "path": "/module/digital.modula.builder/reviews",
       "screenId": "reviews",
       "presentation": "push"
@@ -104,6 +109,20 @@
       "title": "AI chat to build",
       "description": "Describe what you want in natural language and the AI generates the structure — it appears on the canvas for refinement by chat or visually. The provider is pluggable (Nodus, a Moliboo, or an external model); the stub is a placeholder.",
       "path": "/module/digital.modula.builder/builder/chat",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "packages",
+      "title": "Packages",
+      "description": "The builder library: curated packages of ready-made components and blocks. Browse by type, search, open a package, and drop a component into the current project.",
+      "path": "/module/digital.modula.builder/packages",
       "states": [
         "loading",
         "empty",
@@ -346,6 +365,11 @@
         "id": "builder",
         "title": "Build",
         "path": "/module/digital.modula.builder/builder"
+      },
+      {
+        "id": "packages",
+        "title": "Packages",
+        "path": "/module/digital.modula.builder/packages"
       },
       {
         "id": "reviews",

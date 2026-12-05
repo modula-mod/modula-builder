@@ -432,3 +432,26 @@ export type AiBuildPlan = {
   summary: string
   blocks: BuilderBlock[]
 }
+
+/** One ready-made component in a package — a template for a block,
+ *  with the defaults it ships with. */
+export type BuilderBlockTemplate = {
+  templateId: string
+  kind: BuilderBlockKind
+  label: string
+  description: string
+  defaultProps: Record<string, string>
+}
+
+/** A curated package of ready-made components and blocks, for the
+ *  builder library. A builder browses packages, picks a component,
+ *  and drops it into their build. Packages are bundled with the
+ *  module (first-party, curated) — there is no third-party package
+ *  submission in v1. */
+export type BuilderPackage = {
+  packageId: string
+  name: string
+  description: string
+  contributionTypes: ContributionType[]
+  templates: BuilderBlockTemplate[]
+}
