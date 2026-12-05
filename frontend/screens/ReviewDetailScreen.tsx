@@ -7,6 +7,11 @@
  *    cannot be approved until the security review is passed — the Approve
  *    button is disabled until then, and the client refuses to approve
  *    without a passed attestation even if it is called directly.
+ * 1b. **Permissions.** The PermissionsSection lists every declared
+ *    permission with its reason, one row each, with per-permission
+ *    flagging. While a flag is open the "permissions-match" checklist
+ *    item cannot be passed, and the attestation sent with approval
+ *    carries the permissions summary (declared / reviewed / flagged).
  * 2. **Content review.** What the draft is (type, identifier, version,
  *    description, package hash, template pin, source), the permissions it
  *    declares, and its review history.
@@ -24,6 +29,7 @@ import type {AppContext} from '../app/context.js'
 import type {ScreenState} from '../app/screens.js'
 import type {ForgeDraft, SecurityReview} from '../../src/types.js'
 import {ContributionTypePill} from '../components/ContributionTypePill.js'
+import {PermissionsSection} from '../components/PermissionsSection.js'
 import {ScreenShell} from '../components/ScreenShell.js'
 import {SecurityReviewSection} from '../components/SecurityReviewSection.js'
 import {StatusPill} from '../components/StatusPill.js'
@@ -34,6 +40,8 @@ export type ReviewDetailScreenProps = {
   draft?: ForgeDraft
   securityReview?: SecurityReview
   onSecurityReviewChange?: (review: SecurityReview) => void
+  permissionFlags?: string[]
+  onPermissionFlagsChange?: (flags: string[]) => void
   decisionReason?: string
   onDecisionReasonChange?: (reason: string) => void
   state?: ScreenState | 'ready'
@@ -46,10 +54,14 @@ export function ReviewDetailScreen(props: ReviewDetailScreenProps) {
   const securityReview = props.securityReview
   const securityPassed = securityReview?.status === 'passed'
   const reason = props.decisionReason ?? ''
+  const permissionFlags = props.permissionFlags ?? []
+  const declared = draft?.permissions?.length ?? 0
+  const permissionsSummary = {declared, reviewed: declared, flagged: permissionFlags.length}
+  const permissionsMatchBlocked = permissionFlags.length > 0
 
   async function approve(): Promise<void> {
     if (!draft || !securityPassed) return
-    const decided = await props.context.api.decideReview(draft.draftId, 'approve', reason, securityReview)
+    const decided = await props.context.api.decideReview(draft.draftId, 'approve', reason, securityReview, permissionsSummary)
     props.onDecided?.(decided)
   }
 
@@ -77,6 +89,12 @@ export function ReviewDetailScreen(props: ReviewDetailScreenProps) {
             <SecurityReviewSection
               securityReview={securityReview}
               onChange={(review) => props.onSecurityReviewChange?.(review)}
+              passDisabledFor={permissionsMatchBlocked ? ['permissions-match'] : []}
+            />
+            <PermissionsSection
+              permissions={draft.permissions}
+              flags={permissionFlags}
+              onFlagsChange={(flags) => props.onPermissionFlagsChange?.(flags)}
             />
             <Section title="Content review">
               <Row>
@@ -105,6 +123,10 @@ export function ReviewDetailScreen(props: ReviewDetailScreenProps) {
               )}
             </Section>
             <Section title="Decision">
+              <Text variant="subtitle">
+                Attestation: {permissionsSummary.declared} permission{permissionsSummary.declared === 1 ? '' : 's'}{' '}
+                declared, {permissionsSummary.reviewed} reviewed, {permissionsSummary.flagged} flagged.
+              </Text>
               <Field
                 label="Decision reason"
                 value={reason}

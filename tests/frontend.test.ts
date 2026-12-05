@@ -13,6 +13,14 @@ import {BUILDER_ACTIONS} from '../frontend/app/actions.js'
 import {BUILDER_NAVIGATION} from '../frontend/app/navigation.js'
 import {BUILDER_SCREEN_COMPONENTS} from '../frontend/app/BuilderApp.js'
 import {BUILDER_RESOURCES} from '../frontend/lib/resources.js'
+import {
+  EMPTY_FORM,
+  isValidReverseDomainId,
+  isValidSemver,
+  isValidSourceRepository,
+  parseLines,
+  validateNewSubmissionForm,
+} from '../frontend/screens/NewSubmissionScreen.js'
 import {SECURITY_CHECKLIST, CONTRIBUTION_TYPES, DEFAULT_BUILDER_SETTINGS} from '../src/types.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -108,6 +116,60 @@ describe('contribution types and the security checklist', () => {
     expect(ids.has('troubleshooting')).toBe(true)
     expect(ids.has('glossary')).toBe(true)
     expect(new Set(BUILDER_RESOURCES.map((resource) => resource.kind)).size).toBe(4)
+  })
+})
+
+describe('new submission validation', () => {
+  it('accepts a semver and rejects anything else', () => {
+    expect(isValidSemver('1.0.0')).toBe(true)
+    expect(isValidSemver('0.3.12')).toBe(true)
+    expect(isValidSemver('1.0')).toBe(false)
+    expect(isValidSemver('v1.0.0')).toBe(false)
+    expect(isValidSemver('1.0.0-beta')).toBe(false)
+    expect(isValidSemver('')).toBe(false)
+  })
+
+  it('accepts a reverse-domain id and rejects anything else', () => {
+    expect(isValidReverseDomainId('digital.modula.example')).toBe(true)
+    expect(isValidReverseDomainId('digital.modula.games.orbit-arena')).toBe(true)
+    expect(isValidReverseDomainId('digital')).toBe(false)
+    expect(isValidReverseDomainId('Digital.Modula.Example')).toBe(false)
+    expect(isValidReverseDomainId('digital_modula.example')).toBe(false)
+    expect(isValidReverseDomainId('digital.modula example')).toBe(false)
+    expect(isValidReverseDomainId('')).toBe(false)
+  })
+
+  it('accepts an empty source repository and an https URL, nothing else', () => {
+    expect(isValidSourceRepository('')).toBe(true)
+    expect(isValidSourceRepository('https://github.com/modula-mod/modula-example')).toBe(true)
+    expect(isValidSourceRepository('http://github.com/modula-mod/modula-example')).toBe(false)
+    expect(isValidSourceRepository('not-a-url')).toBe(false)
+  })
+
+  it('validates the whole form, including a permission without a reason', () => {
+    const valid = {
+      ...EMPTY_FORM,
+      contributionId: 'digital.modula.example',
+      name: 'Example',
+      description: 'An example contribution.',
+      permissions: [{permission: 'routes:register', reason: 'Register the module host routes.'}],
+    }
+    expect(validateNewSubmissionForm(valid)).toEqual([])
+    expect(validateNewSubmissionForm({...valid, version: '1.0'})).toContain(
+      'Version is not a valid semver (three numbers, for example 1.0.0).',
+    )
+    expect(validateNewSubmissionForm({...valid, contributionId: 'Example'})).toContain(
+      'Identifier is not a reverse-domain id (lowercase, dot-separated, for example digital.modula.example).',
+    )
+    expect(validateNewSubmissionForm({...valid, permissions: [{permission: 'routes:register', reason: ''}]})).toContain(
+      'Permission “routes:register” needs a reason.',
+    )
+    expect(validateNewSubmissionForm({...valid, name: ''})).toContain('Name is required.')
+  })
+
+  it('parses newline-separated collections and functions', () => {
+    expect(parseLines('notes\nsettings\n')).toEqual(['notes', 'settings'])
+    expect(parseLines('  \nnote.create\n\nnote.list  ')).toEqual(['note.create', 'note.list'])
   })
 })
 

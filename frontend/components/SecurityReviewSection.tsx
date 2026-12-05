@@ -34,6 +34,11 @@ export type SecurityReviewSectionProps = {
   securityReview: SecurityReview | undefined
   onChange: (review: SecurityReview) => void
   readonly?: boolean
+  /** Check ids whose Pass button is disabled — the permissions-match
+   *  check is disabled while permission flags are open (see
+   *  PermissionsSection). A disabled Pass cannot be worked around
+   *  from this section; the flags must be resolved first. */
+  passDisabledFor?: string[]
 }
 
 function checkResult(review: SecurityReview | undefined, id: string): SecurityCheckResult | 'unanswered' {
@@ -63,6 +68,7 @@ const RESULT_LABELS: Record<SecurityCheckResult | 'unanswered', string> = {
 export function SecurityReviewSection(props: SecurityReviewSectionProps) {
   const review = props.securityReview
   const readonly = props.readonly ?? false
+  const passDisabledFor = new Set(props.passDisabledFor ?? [])
 
   function setCheck(id: string, label: string, result: SecurityCheckResult): void {
     const checks = [...(review?.checks ?? [])]
@@ -98,6 +104,7 @@ export function SecurityReviewSection(props: SecurityReviewSectionProps) {
       <Text variant="subtitle">{statusLabel}</Text>
       {SECURITY_CHECKLIST.map((item) => {
         const result = checkResult(review, item.id)
+        const passDisabled = passDisabledFor.has(item.id)
         return (
           <Row key={item.id}>
             <Text variant="title">{item.label}</Text>
@@ -105,11 +112,19 @@ export function SecurityReviewSection(props: SecurityReviewSectionProps) {
             <Text variant="subtitle">Result: {RESULT_LABELS[result]}</Text>
             {!readonly && (
               <Row>
-                <Button title="Pass" onPress={() => setCheck(item.id, item.label, 'pass')} />
+                <Button
+                  title={passDisabled ? 'Pass (blocked — permission flags open)' : 'Pass'}
+                  onPress={passDisabled ? undefined : () => setCheck(item.id, item.label, 'pass')}
+                />
                 <Button title="Fail" onPress={() => setCheck(item.id, item.label, 'fail')} />
                 <Button title="Not applicable" onPress={() => setCheck(item.id, item.label, 'not-applicable')} />
                 <Button title="Unavailable" onPress={() => setCheck(item.id, item.label, 'unavailable')} />
               </Row>
+            )}
+            {passDisabled && (
+              <Text variant="subtitle">
+                Pass is blocked until the open permission flags are resolved (see Permissions below).
+              </Text>
             )}
           </Row>
         )
