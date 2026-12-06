@@ -3,138 +3,81 @@
  * first-class step in the review flow.
  *
  * Rendered FIRST on the ReviewDetail screen, before the content review
- * and before the decision. A draft cannot be approved until this section
- * records a passed attestation: the reviewer answers every check in the
- * standard checklist (`SECURITY_CHECKLIST`), writes notes, and the
- * section shows the attestation status. The Approve button on the detail
- * screen is disabled until `securityReview.status === 'passed'`.
+ * and before the decision. A draft cannot be approved until this
+ * section records a passed attestation — the Approve button sends this
+ * form draft with the decision (`inputBinding: 'securityReview'`), and
+ * the host function refuses to approve without a passed attestation.
  *
- * A check can be pass, fail, not-applicable, or unavailable. `unavailable`
- * means the server does not emit that signal yet (there is no automated
- * static scan today) — the reviewer answers it by hand from the diff and
- * says so in the notes. The section computes the attestation status from
- * the checks: passed only when every check that matters is answered pass
- * or not-applicable; any fail makes it failed; any unanswered check keeps
- * it pending.
+ * The section is a `useForm` draft, not local state: the reviewer
+ * answers every check in the standard checklist (`SECURITY_CHECKLIST`)
+ * as a single-select field (pass / fail / not-applicable / unavailable)
+ * and writes notes. The host owns the attestation status — it is
+ * computed from the submitted form, not in this screen.
  *
- * The section is a pure function of its props: the host owns the
- * security-review state and passes `onChange` to receive updates. The
- * attestation is sent with the approve call (in the reason, until the
- * server has a dedicated security-review endpoint).
+ * What the bounded language took away, deliberately:
+ * - the computed attestation status line ("passed / failed / pending")
+ *   was derived from the checks in the screen; derivation is host-side
+ *   now, and the screen states the rule in plain text instead;
+ * - per-permission flagging (and the rule that the permissions-match
+ *   check cannot pass while flags are open) was transient view-local
+ *   state with no hook in the language — flagging is out of scope
+ *   until a local-draft-state capability exists, and the reviewer
+ *   records permission concerns in the notes field.
  */
-import {Button, Field, Row, Section, Text} from '@modula/product-ui'
-import {
-  SECURITY_CHECKLIST,
-  type SecurityCheck,
-  type SecurityCheckResult,
-  type SecurityReview,
-} from '../../src/types.js'
+import {Field, Form, Section, Text, useForm} from '@modula/product-ui'
 
-export type SecurityReviewSectionProps = {
-  securityReview: SecurityReview | undefined
-  onChange: (review: SecurityReview) => void
-  readonly?: boolean
-  /** Check ids whose Pass button is disabled — the permissions-match
-   *  check is disabled while permission flags are open (see
-   *  PermissionsSection). A disabled Pass cannot be worked around
-   *  from this section; the flags must be resolved first. */
-  passDisabledFor?: string[]
-}
+const RESULT_OPTIONS = [
+  {value: 'pass', label: 'Pass'},
+  {value: 'fail', label: 'Fail'},
+  {value: 'not-applicable', label: 'Not applicable'},
+  {value: 'unavailable', label: 'Unavailable'},
+]
 
-function checkResult(review: SecurityReview | undefined, id: string): SecurityCheckResult | 'unanswered' {
-  const check = review?.checks.find((entry) => entry.id === id)
-  return check?.result ?? 'unanswered'
-}
-
-function computeStatus(checks: SecurityCheck[]): SecurityReview['status'] {
-  if (checks.some((check) => check.result === 'fail')) return 'failed'
-  const answered = checks.filter((check) => check.result !== 'unavailable')
-  const unanswered = SECURITY_CHECKLIST.filter(
-    (item) => !checks.some((check) => check.id === item.id && check.result !== 'unavailable'),
-  )
-  if (unanswered.length > 0) return 'pending'
-  if (answered.length === 0) return 'pending'
-  return 'passed'
-}
-
-const RESULT_LABELS: Record<SecurityCheckResult | 'unanswered', string> = {
-  pass: 'Pass',
-  fail: 'Fail',
-  'not-applicable': 'Not applicable',
-  unavailable: 'Unavailable',
-  unanswered: 'Not answered',
-}
-
-export function SecurityReviewSection(props: SecurityReviewSectionProps) {
-  const review = props.securityReview
-  const readonly = props.readonly ?? false
-  const passDisabledFor = new Set(props.passDisabledFor ?? [])
-
-  function setCheck(id: string, label: string, result: SecurityCheckResult): void {
-    const checks = [...(review?.checks ?? [])]
-    const index = checks.findIndex((check) => check.id === id)
-    const entry: SecurityCheck = {id, label, result}
-    if (index >= 0) checks[index] = entry
-    else checks.push(entry)
-    const status = computeStatus(checks)
-    props.onChange({status, checks, notes: review?.notes})
-  }
-
-  function setNotes(notes: string): void {
-    const checks = review?.checks ?? []
-    props.onChange({status: review?.status ?? computeStatus(checks), checks, notes})
-  }
-
-  const status = review?.status ?? 'pending'
-  const statusLabel =
-    status === 'passed'
-      ? 'Security review passed'
-      : status === 'failed'
-        ? 'Security review failed'
-        : status === 'not-applicable'
-          ? 'Security review not applicable'
-          : 'Security review pending'
-
+export function SecurityReviewSection() {
+  const review = useForm({id: 'securityReview'})
   return (
     <Section title="Security review">
       <Text>
         First step — a draft cannot be approved until this is passed. Work through every check; a check the server
         does not emit yet (no automated scan today) is answered by hand from the diff, and the notes say so.
       </Text>
-      <Text variant="subtitle">{statusLabel}</Text>
-      {SECURITY_CHECKLIST.map((item) => {
-        const result = checkResult(review, item.id)
-        const passDisabled = passDisabledFor.has(item.id)
-        return (
-          <Row key={item.id}>
-            <Text variant="title">{item.label}</Text>
-            <Text>{item.what}</Text>
-            <Text variant="subtitle">Result: {RESULT_LABELS[result]}</Text>
-            {!readonly && (
-              <Row>
-                <Button
-                  title={passDisabled ? 'Pass (blocked — permission flags open)' : 'Pass'}
-                  onPress={passDisabled ? undefined : () => setCheck(item.id, item.label, 'pass')}
-                />
-                <Button title="Fail" onPress={() => setCheck(item.id, item.label, 'fail')} />
-                <Button title="Not applicable" onPress={() => setCheck(item.id, item.label, 'not-applicable')} />
-                <Button title="Unavailable" onPress={() => setCheck(item.id, item.label, 'unavailable')} />
-              </Row>
-            )}
-            {passDisabled && (
-              <Text variant="subtitle">
-                Pass is blocked until the open permission flags are resolved (see Permissions below).
-              </Text>
-            )}
-          </Row>
-        )
-      })}
-      <Field
-        label="Security notes"
-        value={review?.notes ?? ''}
-        onChange={readonly ? undefined : setNotes}
-        placeholder="What was checked, what was found, what is still unavailable."
-      />
+      <Text variant="subtitle">
+        Approving requires every check that matters to read Pass or Not applicable. Any Fail fails the review.
+      </Text>
+      <Form>
+        <Field
+          binding={review}
+          field={{id: 'static-scan', type: 'singleSelect', label: 'Static scan clean', options: RESULT_OPTIONS, helpText: 'No eval / new Function / dynamic code execution, no obfuscated payloads, no hidden network calls. (Automated scan — server follow-up; until it exists the reviewer reads the diff.)'}}
+        />
+        <Field
+          binding={review}
+          field={{id: 'permissions-match', type: 'singleSelect', label: 'Permissions match what the code does', options: RESULT_OPTIONS, helpText: 'Every declared permission is actually needed, and the code asks for nothing it did not declare.'}}
+        />
+        <Field
+          binding={review}
+          field={{id: 'no-remote-code', type: 'singleSelect', label: 'No remote executable code', options: RESULT_OPTIONS, helpText: 'No code fetched and executed at runtime; all executable code is inside the signed package.'}}
+        />
+        <Field
+          binding={review}
+          field={{id: 'provenance', type: 'singleSelect', label: 'Source provenance verified', options: RESULT_OPTIONS, helpText: 'The package hash matches the source repository commit, and the commit is from the claimed publisher.'}}
+        />
+        <Field
+          binding={review}
+          field={{id: 'no-exfiltration', type: 'singleSelect', label: 'No data exfiltration', options: RESULT_OPTIONS, helpText: 'No user data sent anywhere the manifest does not declare — no credentials, tokens, contacts or content leaving the device undeclared.'}}
+        />
+        <Field
+          binding={review}
+          field={{id: 'signing-identity', type: 'singleSelect', label: 'Signing identity correct', options: RESULT_OPTIONS, helpText: 'The package is signed by the publisher it claims, with an active signing identity.'}}
+        />
+        <Field
+          binding={review}
+          field={{id: 'notes', type: 'multilineText', label: 'Security notes', placeholder: 'What was checked, what was found, what is still unavailable.'}}
+        />
+        <Field
+          binding={review}
+          field={{id: 'decisionReason', type: 'multilineText', label: 'Decision reason', placeholder: 'Required to reject; included with the approval.'}}
+        />
+      </Form>
       <Text variant="subtitle">
         Approving requires this section to read “Security review passed”. Until then the Approve button stays disabled.
       </Text>

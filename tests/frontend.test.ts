@@ -2,6 +2,13 @@
  * Frontend registry tests — the routes, screens, actions and navigation
  * agree with each other and with the manifest, and the bundled resources
  * and the security checklist are well-formed.
+ *
+ * The registry is plain data (the real `@modula/product-ui` is
+ * compiler-only: `route()` throws at runtime, so the routes are
+ * `RouteDeclaration` values, not `route()` calls). The compiled
+ * frontend is tested separately in `tests/compiled-frontend.test.ts`,
+ * which compiles `frontend/index.tsx` with the real compiler and
+ * asserts the IR agrees with this registry.
  */
 import {readFileSync} from 'node:fs'
 import {dirname, join} from 'node:path'
@@ -11,7 +18,6 @@ import {BUILDER_ROUTES} from '../frontend/app/routes.js'
 import {BUILDER_SCREENS} from '../frontend/app/screens.js'
 import {BUILDER_ACTIONS} from '../frontend/app/actions.js'
 import {BUILDER_NAVIGATION} from '../frontend/app/navigation.js'
-import {BUILDER_SCREEN_COMPONENTS} from '../frontend/app/BuilderApp.js'
 import {BUILDER_RESOURCES} from '../frontend/lib/resources.js'
 import {
   EMPTY_FORM,
@@ -20,7 +26,7 @@ import {
   isValidSourceRepository,
   parseLines,
   validateNewSubmissionForm,
-} from '../frontend/screens/NewSubmissionScreen.js'
+} from '../frontend/lib/new-submission.js'
 import {SECURITY_CHECKLIST, CONTRIBUTION_TYPES, DEFAULT_BUILDER_SETTINGS} from '../src/types.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -38,22 +44,29 @@ describe('frontend registries', () => {
 
   it('has every route screen in the registry and every screen reachable', () => {
     const screenIds = new Set(BUILDER_SCREENS.map((screen) => screen.id))
-    for (const route of BUILDER_ROUTES) expect(screenIds.has(route.screenId)).toBe(true)
+    for (const route of BUILDER_ROUTES) expect(screenIds.has(route.viewId)).toBe(true)
     for (const screen of BUILDER_SCREENS) {
-      expect(BUILDER_ROUTES.some((route) => route.screenId === screen.id)).toBe(true)
+      expect(BUILDER_ROUTES.some((route) => route.viewId === screen.id)).toBe(true)
     }
   })
 
-  it('has a component for every screen', () => {
-    for (const screen of BUILDER_SCREENS) {
-      expect(typeof BUILDER_SCREEN_COMPONENTS[screen.id as keyof typeof BUILDER_SCREEN_COMPONENTS]).toBe('function')
+  it('has 12 compiled screens and 2 pending-capability screens', () => {
+    // The visual builder canvas (builder) and the AI chat
+    // (builder-chat) are outside the compiled MPS frontend artifact:
+    // the bounded language cannot express them (design doc 4.1/4.2).
+    const compiled = BUILDER_SCREENS.filter((screen) => screen.compiled)
+    const pending = BUILDER_SCREENS.filter((screen) => !screen.compiled)
+    expect(compiled).toHaveLength(12)
+    expect(pending.map((screen) => screen.id)).toEqual(['builder', 'builder-chat'])
+    for (const screen of pending) {
+      expect(BUILDER_ROUTES.some((route) => route.viewId === screen.id)).toBe(true)
     }
   })
 
-  it('has the detail routes as sheets and the rest as pushes', () => {
+  it('has the detail routes as sheets and the rest as pages (the default)', () => {
     const sheets = new Set(['review-detail', 'submission-detail', 'new-submission'])
     for (const route of BUILDER_ROUTES) {
-      expect(route.presentation).toBe(sheets.has(route.screenId) ? 'sheet' : 'push')
+      expect(route.presentation).toBe(sheets.has(route.viewId) ? 'sheet' : undefined)
     }
   })
 

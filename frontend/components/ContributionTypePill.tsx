@@ -1,14 +1,14 @@
 /**
- * ContributionTypePill — a draft's contribution type as a labelled pill.
+ * ContributionTypePill — a draft's contribution type as a badge.
  *
- * Older server drafts carry no type (Forge did not record one before the
- * universal-pipeline decision). Those render as "Type not recorded"
- * rather than guessing — the type is only shown when it is known.
+ * A `Badge` whose text the host resolves from the row record's
+ * `contributionType` field. Older server drafts carry no type; the
+ * runtime screen rendered those as "Type not recorded" — the bounded
+ * language cannot branch on a missing field, so an untyped draft
+ * renders an empty badge and the host decides what to show.
  */
-import {Text} from '@modula/product-ui'
-import {contributionLabel, type ContributionType} from '../../src/types.js'
+import {Badge, type BindingRef} from '@modula/product-ui'
 
-export function ContributionTypePill(props: {type: ContributionType | undefined}) {
-  if (props.type === undefined) return <Text variant="pill">Type not recorded</Text>
-  return <Text variant="pill">{contributionLabel(props.type)}</Text>
+export function ContributionTypePill({binding}: {binding: BindingRef}) {
+  return <Badge binding={binding} valuePath="contributionType" />
 }

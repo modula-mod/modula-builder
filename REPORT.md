@@ -149,23 +149,24 @@ src/                        types.ts (domain + contribution types + security
                             checklist), boundary.ts (the enrolment boundary
                             as code), index.ts (module entry)
 frontend/
-  index.tsx                 Registration-only entrypoint
+  index.tsx                 Compiled MPS frontend definition (defineFrontend)
   app/                      routes.ts, screens.ts, actions.ts, navigation.ts,
-                            context.ts, BuilderApp.tsx (defineFrontend)
+                            context.ts, compiled-actions.ts (declared actions)
   lib/                      api.ts (typed client, security gate, type mapping),
-                            drafts.ts (DraftStore), routes.ts, resources.ts
-  screens/                  The 11 screens (declarative, @modula/product-ui)
-  components/               ScreenShell, StatusPill, ContributionTypePill,
+                            drafts.ts (DraftStore), routes.ts, resources.ts,
+                            new-submission.ts (form rules)
+  screens/                  The 14 screens (12 compiled to IR; builder + builder-chat
+                            are capability-pending notices, not in the artifact)
+  components/               StatusPill, ContributionTypePill,
                             SubmitterBadge, DraftRow, SecurityReviewSection
   frontend.manifest.json    The emitted declarative artifact (deterministic)
-vendor/product-ui/          LOCAL STAND-IN for @modula/product-ui (data
-                            constructors only) — replaced by the real package
-                            at packaging; never ship it
+  compiled-frontend.json    The compiled MPS frontend IR (deterministic)
 scripts/                    validate-manifest.mjs (ported registry validator),
                             stamp-manifest-checksum.mjs, build-frontend-manifest.mjs,
                             verify-frontend-architecture.mjs, verify-release.mjs
-tests/                      41 vitest tests (manifest, boundary, API client,
-                            frontend registries, DraftStore)
+tests/                      96 vitest tests (manifest, boundary, API client,
+                            frontend registries, compiled frontend IR, DraftStore,
+                            fork, builder)
 docs/                       contribution-types-and-security-review.md
 README.md, LICENSE, SECURITY.md, PRIVACY.md
 ```
@@ -187,6 +188,74 @@ applied:
 No repo was created, nothing was pushed, published, merged or deployed.
 No runtime execution-risk notice fired during this build.
 
+## Phase B — real product-ui migration (2026-12-06)
+
+The frontend is migrated from the local stand-in vocabulary to the real
+`@modula/product-ui` 1.0.0 (compiler-only, bounded language) with the
+Phase A interactive vocabulary from `modula-product-standard` PR #12
+(`List` / `ListRow`, `Detail` → `section`, `Text variant`,
+`RouteDeclaration` / `RedirectDeclaration`). This migration depends on
+that PR being merged first — the extension vocabulary is not in
+`modula-product-standard` main yet.
+
+**What changed:**
+
+- `package.json` points at the real package,
+  `file:../modula-product-standard/packages/product-ui` (same as Vault
+  Notes); `vendor/product-ui` is deleted. The sibling is expected at
+  `../modula-product-standard` next to this repo.
+- `frontend/index.tsx` is now the compiled `defineFrontend` definition
+  (default export), in the real shape: `screens: ProductScreen[]` from
+  `screen()`, `settings: {viewId}`, `capabilities: {required[],
+  optional[]}`, `platformRequirements` only `ios | android | web`,
+  the accessibility declaration object. The old runtime entry
+  (`createBuilderFrontend` + `BuilderApp.tsx`) is gone; the host loads
+  `frontend/compiled-frontend.json` and builds its session with
+  `createAppContext` (`frontend/app/context.ts`).
+- 12 of 14 screens compile to IR (12 routes, 12 views, 22 actions —
+  11 `route.open`, 9 `function.invoke` matching the manifest functions
+  one for one, 1 `record.create`, 1 `settings.update`). Callbacks are
+  gone: navigation is `route.open`, mutations are `function.invoke`,
+  lists are `useRecords` / `useRecord` bindings with `RecordList` /
+  `RecordRow`, filters are `Filter` + `filterParam`, search is `Search`,
+  forms are `useForm` + `Field`. The stepped new-submission wizard is
+  one form; the security review is a form draft sent with the decision
+  (the approve gate stays in the host function). Record types the host
+  must serve: `forge-draft`, `enrolment`, `publisher`, `organisation`,
+  `developer-product`, `install-code`, `release-job`.
+- The builder canvas and the AI chat are NOT in the compiled artifact
+  (design doc 4.1/4.2): they need the `ui.canvas@1` / `ai.generate@1`
+  host capabilities, a separate decision. Their screens are static
+  capability-pending notices, still declared in the registry and the
+  manifest, with no compiled view or route. The previous runtime
+  implementation is preserved in git history at `e67a063`.
+- `tsconfig.json` is `module: ESNext` + `moduleResolution: Bundler`:
+  the compiler only resolves extensionless relative imports, which
+  NodeNext resolution forbids; the compiled files use extensionless
+  imports, everything else keeps `.js` imports.
+- Tests: 96/96 (was 74). `tests/compiled-frontend.test.ts` (22 tests)
+  compiles the TSX fresh with the real compiler and asserts the IR
+  against the registries; the validation helpers moved to
+  `frontend/lib/new-submission.ts` (the compiled screen cannot run
+  them). The boundary test (enrolment closed, 5/5) still passes.
+
+**Verified 2026-12-06 ~01:40:**
+
+| Check | Result |
+|-------|--------|
+| `npm run typecheck` (`tsc --noEmit`, strict) | **Clean, 0 errors** |
+| `npm test` (vitest) | **96/96 passed** (8 files) |
+| `npm run build` (tsc + compile frontend + manifest + architecture guard + stamp) | **141/141 architecture checks passed**; compiled artifact 92,238 bytes (12 routes, 12 views, 22 actions); frontend artifact 12,985 bytes |
+| `node scripts/verify-release.mjs` | **8/10 — the 2 failures are the expected packaging items** (unbound source commit ×2). The stand-in check passes. |
+
+**Known limitations of the migration** (all documented in the screen
+headers and the PR body): per-permission flagging, review history,
+forking, the canvas project state, the chat message list, the home
+counts, and the settings reset/draft-record display have no expression
+in the bounded language and are out of the compiled screens until a
+local-draft-state or fork capability exists. The screens render what
+the language can express and say so where they cannot.
+
 ## What it needs to publish
 
 1. **A repo.** Proposed: `modula-mod/modula-builder` (already named in
@@ -197,12 +266,11 @@ No runtime execution-risk notice fired during this build.
    `frontendCommit` must be filled, then re-stamp the checksums and
    re-verify. The release tag is `digital.modula.builder-v1.0.0`, the asset
    `digital.modula.builder-1.0.0.tgz`.
-2. **The real `@modula/product-ui`.** Replace the local stand-in
-   (`file:./vendor/product-ui`) with the real compiler package
-   (`file:../modula-product-standard/packages/product-ui`, as Vault Notes
-   does) and re-run the build — the real compiler emits the frontend
-   artifact instead of the stand-in's data constructors. `verify-release`
-   fails until this is done, on purpose.
+2. **The real `@modula/product-ui` — DONE in Phase B (2026-12-06, below).**
+   The local stand-in (`file:./vendor/product-ui`) is replaced by the real
+   compiler package (`file:../modula-product-standard/packages/product-ui`,
+   as Vault Notes does) and the build compiles the frontend to MPS IR.
+   `verify-release` is 8/10 now; only the unbound source commits remain.
 3. **Forge review.** Submit the module through Forge itself (draft →
    generate → validate → submit → security review → approve), like any
    other contribution. The module's own release is reviewed through the

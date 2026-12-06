@@ -354,95 +354,80 @@
     }
   ],
   "navigation": {
-    "kind": "tabs",
-    "items": [
+    "rootView": "home",
+    "tabs": [
       {
         "id": "home",
-        "title": "Builder",
-        "path": "/module/digital.modula.builder"
+        "viewId": "home",
+        "label": "Builder"
       },
       {
         "id": "builder",
-        "title": "Build",
-        "path": "/module/digital.modula.builder/builder"
+        "viewId": "builder",
+        "label": "Build"
       },
       {
         "id": "packages",
-        "title": "Packages",
-        "path": "/module/digital.modula.builder/packages"
+        "viewId": "packages",
+        "label": "Packages"
       },
       {
         "id": "reviews",
-        "title": "Review queue",
-        "path": "/module/digital.modula.builder/reviews"
+        "viewId": "reviews",
+        "label": "Review queue"
       },
       {
         "id": "submissions",
-        "title": "Submissions",
-        "path": "/module/digital.modula.builder/submissions"
+        "viewId": "submissions",
+        "label": "Submissions"
       },
       {
         "id": "enrolment",
-        "title": "Enrolment",
-        "path": "/module/digital.modula.builder/enrolment"
+        "viewId": "enrolment",
+        "label": "Enrolment"
       },
       {
         "id": "publishers",
-        "title": "Publishers",
-        "path": "/module/digital.modula.builder/publishers"
+        "viewId": "publishers",
+        "label": "Publishers"
       },
       {
         "id": "releases",
-        "title": "Releases",
-        "path": "/module/digital.modula.builder/releases"
+        "viewId": "releases",
+        "label": "Releases"
       },
       {
         "id": "resources",
-        "title": "Resources",
-        "path": "/module/digital.modula.builder/resources"
+        "viewId": "resources",
+        "label": "Resources"
       },
       {
         "id": "settings",
-        "title": "Settings",
-        "path": "/module/digital.modula.builder/settings"
+        "viewId": "settings",
+        "label": "Settings"
       }
-    ]
+    ],
+    "backBehavior": "host"
   },
   "settings": {
-    "id": "digital.modula.builder.settings.main",
-    "schemaRef": "schemas/builder-settings.v1.schema.json",
-    "scope": "installation",
-    "title": "Builder settings"
+    "viewId": "settings"
   },
   "capabilities": {
-    "supportsAi": false,
-    "supportsApis": false,
-    "supportsHooks": false,
-    "supportsJobs": false,
-    "supportsSearch": false,
-    "supportsServices": false,
-    "supportsStorage": true,
-    "supportsWidgets": true,
-    "version": "2.0.0"
+    "required": [],
+    "optional": []
   },
   "platformRequirements": {
     "platforms": [
-      "server",
-      "web",
       "ios",
-      "android"
-    ],
-    "minimumGreenfieldVersion": "0.1.0",
-    "minimumModulaHostVersion": "1.1.0",
-    "protocolVersions": [
-      "greenfield.v1",
-      "modula-module-standard.v1"
+      "android",
+      "web"
     ]
   },
   "accessibility": {
-    "language": "en-GB",
-    "textDirection": "ltr",
-    "supportsVoiceOver": true,
-    "supportsDynamicType": true
+    "declaration": "host-baseline-with-product-semantics",
+    "screenReader": true,
+    "scalableText": true,
+    "keyboardNavigation": true,
+    "reduceMotion": true
   }
 }

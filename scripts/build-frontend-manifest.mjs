@@ -11,9 +11,19 @@
  * stable across builds.
  *
  * The build script never imports the .tsx screen components (node type
- * stripping cannot import TSX); it imports the data registries only. The
- * screen components are wired to the screen ids in `BuilderApp.tsx`, and
+ * stripping cannot import TSX, and the real `@modula/product-ui` is
+ * compiler-only — `defineFrontend` throws at runtime); it imports the
+ * data registries only. The screens are declared in the compiled
+ * frontend (`frontend/index.tsx`, artifact
+ * `frontend/compiled-frontend.json`), and
  * `verify-frontend-architecture.mjs` checks that wiring.
+ *
+ * The artifact mirrors the real `FrontendDefinition` shape: settings is
+ * `{viewId}`, capabilities is `{required[], optional[]}`, platform
+ * requirements list only `ios | android | web`, and accessibility is
+ * the declaration object. Routes and screens keep the artifact's
+ * established field names (`screenId`, `presentation: 'push'` as the
+ * default) so the artifact format is stable across the migration.
  *
  * Usage: `node scripts/build-frontend-manifest.mjs` (after `tsc -p tsconfig.json`)
  */
@@ -37,8 +47,8 @@ const frontendManifest = {
   generator: '@modula/builder build-frontend-manifest',
   routes: BUILDER_ROUTES.map((route) => ({
     path: route.path,
-    screenId: route.screenId,
-    presentation: route.presentation,
+    screenId: route.viewId,
+    presentation: route.presentation ?? 'push',
   })),
   screens: BUILDER_SCREENS.map((screen) => ({
     id: screen.id,
@@ -56,35 +66,27 @@ const frontendManifest = {
     outputSchemaRef: action.outputSchemaRef,
     mutating: action.mutating,
   })),
-  navigation: BUILDER_NAVIGATION,
+  navigation: {
+    rootView: BUILDER_ENTRY_SCREEN,
+    tabs: BUILDER_NAVIGATION.items.map((item) => ({id: item.id, viewId: item.id, label: item.title})),
+    backBehavior: 'host',
+  },
   settings: {
-    id: 'digital.modula.builder.settings.main',
-    schemaRef: 'schemas/builder-settings.v1.schema.json',
-    scope: 'installation',
-    title: 'Builder settings',
+    viewId: 'settings',
   },
   capabilities: {
-    supportsAi: false,
-    supportsApis: false,
-    supportsHooks: false,
-    supportsJobs: false,
-    supportsSearch: false,
-    supportsServices: false,
-    supportsStorage: true,
-    supportsWidgets: true,
-    version: '2.0.0',
+    required: [],
+    optional: [],
   },
   platformRequirements: {
-    platforms: ['server', 'web', 'ios', 'android'],
-    minimumGreenfieldVersion: '0.1.0',
-    minimumModulaHostVersion: '1.1.0',
-    protocolVersions: ['greenfield.v1', 'modula-module-standard.v1'],
+    platforms: ['ios', 'android', 'web'],
   },
   accessibility: {
-    language: 'en-GB',
-    textDirection: 'ltr',
-    supportsVoiceOver: true,
-    supportsDynamicType: true,
+    declaration: 'host-baseline-with-product-semantics',
+    screenReader: true,
+    scalableText: true,
+    keyboardNavigation: true,
+    reduceMotion: true,
   },
 }
 
