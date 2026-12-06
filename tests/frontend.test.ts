@@ -50,17 +50,14 @@ describe('frontend registries', () => {
     }
   })
 
-  it('has 12 compiled screens and 2 pending-capability screens', () => {
+  it('has 14 compiled screens and no pending-capability screens', () => {
     // The visual builder canvas (builder) and the AI chat
-    // (builder-chat) are outside the compiled MPS frontend artifact:
-    // the bounded language cannot express them (design doc 4.1/4.2).
+    // (builder-chat) compile through the ui.canvas@1 / ai.generate@1
+    // host capabilities — nothing is pending any more.
     const compiled = BUILDER_SCREENS.filter((screen) => screen.compiled)
     const pending = BUILDER_SCREENS.filter((screen) => !screen.compiled)
-    expect(compiled).toHaveLength(12)
-    expect(pending.map((screen) => screen.id)).toEqual(['builder', 'builder-chat'])
-    for (const screen of pending) {
-      expect(BUILDER_ROUTES.some((route) => route.viewId === screen.id)).toBe(true)
-    }
+    expect(compiled).toHaveLength(14)
+    expect(pending).toEqual([])
   })
 
   it('has the detail routes as sheets and the rest as pages (the default)', () => {

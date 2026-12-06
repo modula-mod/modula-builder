@@ -99,8 +99,9 @@ for (const screen of BUILDER_SCREENS) {
   )
 }
 
-// The compiled artifact: every compiled screen has a view, the two
-// pending-capability screens deliberately have none.
+// The compiled artifact: every compiled screen has a view. There are no
+// pending-capability screens at the moment: the canvas and the AI chat
+// compile through the ui.canvas@1 / ai.generate@1 host capabilities.
 const compiled = JSON.parse(readFileSync(join(ROOT, 'frontend/compiled-frontend.json'), 'utf8'))
 const compiledViewIds = new Set(compiled.views.map((view) => view.id))
 const compiledRouteIds = new Set(compiled.routes.map((route) => route.viewId))
@@ -112,8 +113,8 @@ for (const screen of BUILDER_SCREENS.filter((entry) => !entry.compiled)) {
   check(`pending-capability screen has NO compiled view: ${screen.id}`, !compiledViewIds.has(screen.id))
   check(`pending-capability screen has NO compiled route: ${screen.id}`, !compiledRouteIds.has(screen.id))
 }
-check('compiled artifact has 12 views', compiled.views.length === 12, `${compiled.views.length} views`)
-check('compiled artifact has 12 routes', compiled.routes.length === 12, `${compiled.routes.length} routes`)
+check('compiled artifact has 14 views', compiled.views.length === 14, `${compiled.views.length} views`)
+check('compiled artifact has 14 routes', compiled.routes.length === 14, `${compiled.routes.length} routes`)
 
 // The emitted frontend manifest matches the registries.
 const frontendManifest = JSON.parse(readFileSync(join(ROOT, 'frontend/frontend.manifest.json'), 'utf8'))

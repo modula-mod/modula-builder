@@ -10,6 +10,14 @@
       "viewId": "home"
     },
     {
+      "path": "/module/digital.modula.builder/builder",
+      "viewId": "builder"
+    },
+    {
+      "path": "/module/digital.modula.builder/builder/chat",
+      "viewId": "builder-chat"
+    },
+    {
       "path": "/module/digital.modula.builder/packages",
       "viewId": "packages"
     },
@@ -303,6 +311,391 @@
         "empty": {
           "type": "emptyState",
           "text": "Nothing here yet"
+        },
+        "error": {
+          "type": "errorState",
+          "text": "Something went wrong"
+        }
+      }
+    },
+    {
+      "id": "builder",
+      "kind": "dashboard",
+      "title": "Build",
+      "root": {
+        "type": "stack",
+        "children": [
+          {
+            "type": "section",
+            "text": "Build",
+            "children": [
+              {
+                "type": "text",
+                "text": "Pick a contribution type on the canvas, add blocks from the palette, arrange them, edit the selected block properties, and preview live. The canvas is the host ui.canvas@1 surface — the project lives there until you submit it as a Forge draft."
+              }
+            ]
+          },
+          {
+            "type": "canvas",
+            "binding": "project",
+            "capability": "ui.canvas@1",
+            "children": [
+              {
+                "type": "listRow",
+                "action": "addHeading",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Heading",
+                    "variant": "title"
+                  },
+                  {
+                    "type": "text",
+                    "text": "A title for a section.",
+                    "variant": "subtitle"
+                  }
+                ]
+              },
+              {
+                "type": "listRow",
+                "action": "addText",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Text",
+                    "variant": "title"
+                  },
+                  {
+                    "type": "text",
+                    "text": "A paragraph of text.",
+                    "variant": "subtitle"
+                  }
+                ]
+              },
+              {
+                "type": "listRow",
+                "action": "addButton",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Button",
+                    "variant": "title"
+                  },
+                  {
+                    "type": "text",
+                    "text": "An action the user taps.",
+                    "variant": "subtitle"
+                  }
+                ]
+              },
+              {
+                "type": "listRow",
+                "action": "addImage",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Image",
+                    "variant": "title"
+                  },
+                  {
+                    "type": "text",
+                    "text": "An image with a caption.",
+                    "variant": "subtitle"
+                  }
+                ]
+              },
+              {
+                "type": "listRow",
+                "action": "addList",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "List",
+                    "variant": "title"
+                  },
+                  {
+                    "type": "text",
+                    "text": "A list of items, one per line.",
+                    "variant": "subtitle"
+                  }
+                ]
+              },
+              {
+                "type": "listRow",
+                "action": "addCard",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Card",
+                    "variant": "title"
+                  },
+                  {
+                    "type": "text",
+                    "text": "A card with a title and a body.",
+                    "variant": "subtitle"
+                  }
+                ]
+              },
+              {
+                "type": "listRow",
+                "action": "addForm",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Form",
+                    "variant": "title"
+                  },
+                  {
+                    "type": "text",
+                    "text": "A form with fields the user fills in.",
+                    "variant": "subtitle"
+                  }
+                ]
+              },
+              {
+                "type": "listRow",
+                "action": "addStats",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Stats",
+                    "variant": "title"
+                  },
+                  {
+                    "type": "text",
+                    "text": "A row of numbers (counts, totals).",
+                    "variant": "subtitle"
+                  }
+                ]
+              },
+              {
+                "type": "listRow",
+                "action": "addChat",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Chat",
+                    "variant": "title"
+                  },
+                  {
+                    "type": "text",
+                    "text": "A conversation panel.",
+                    "variant": "subtitle"
+                  }
+                ]
+              },
+              {
+                "type": "listRow",
+                "action": "addGameCanvas",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Game canvas",
+                    "variant": "title"
+                  },
+                  {
+                    "type": "text",
+                    "text": "The play area of a game.",
+                    "variant": "subtitle"
+                  }
+                ]
+              },
+              {
+                "type": "listRow",
+                "action": "addLeaderboard",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Leaderboard",
+                    "variant": "title"
+                  },
+                  {
+                    "type": "text",
+                    "text": "A ranked list of players and scores.",
+                    "variant": "subtitle"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": "Submit",
+            "children": [
+              {
+                "type": "text",
+                "text": "Submitting creates a Forge draft and hands it to the normal review flow."
+              },
+              {
+                "type": "button",
+                "text": "Submit as draft",
+                "action": "submitCanvasDraft"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": "AI chat",
+            "children": [
+              {
+                "type": "text",
+                "text": "Describe what you want in natural language and the AI generates the structure — it appears on the canvas for refinement by chat or visually."
+              },
+              {
+                "type": "button",
+                "text": "Open AI chat",
+                "action": "openBuilderChat"
+              }
+            ]
+          }
+        ]
+      },
+      "bindings": [
+        {
+          "id": "project",
+          "source": "capability",
+          "capability": "ui.canvas@1"
+        }
+      ],
+      "states": {
+        "loading": {
+          "type": "loadingState",
+          "text": "Loading…"
+        },
+        "empty": {
+          "type": "emptyState",
+          "text": "No project yet"
+        },
+        "error": {
+          "type": "errorState",
+          "text": "Something went wrong"
+        }
+      }
+    },
+    {
+      "id": "builder-chat",
+      "kind": "dashboard",
+      "title": "AI chat to build",
+      "root": {
+        "type": "stack",
+        "children": [
+          {
+            "type": "section",
+            "text": "AI chat to build",
+            "children": [
+              {
+                "type": "text",
+                "text": "Describe what you want and the AI generates the structure — it appears on the canvas for refinement by chat or visually."
+              },
+              {
+                "type": "text",
+                "variant": "subtitle",
+                "binding": "conversation",
+                "valuePath": "providerLabel"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": "Conversation",
+            "children": [
+              {
+                "type": "list",
+                "binding": "conversation",
+                "children": [
+                  {
+                    "type": "listRow",
+                    "children": [
+                      {
+                        "type": "text",
+                        "variant": "title",
+                        "binding": "conversation",
+                        "valuePath": "role"
+                      },
+                      {
+                        "type": "text",
+                        "binding": "conversation",
+                        "valuePath": "text"
+                      },
+                      {
+                        "type": "text",
+                        "variant": "subtitle",
+                        "binding": "conversation",
+                        "valuePath": "createdAt"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "section",
+                "text": "Ask",
+                "children": [
+                  {
+                    "type": "field",
+                    "binding": "prompt",
+                    "field": {
+                      "id": "prompt",
+                      "type": "multilineText",
+                      "label": "Describe what you want to build",
+                      "placeholder": "A notes module with a list, a form and a button."
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "text": "Send",
+                    "action": "generateFromChat"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": "Canvas",
+            "children": [
+              {
+                "type": "text",
+                "text": "Refine the generated blocks on the canvas — move, edit or remove them by hand."
+              },
+              {
+                "type": "button",
+                "text": "Back to the canvas",
+                "action": "openBuilder"
+              }
+            ]
+          }
+        ]
+      },
+      "bindings": [
+        {
+          "id": "project",
+          "source": "capability",
+          "capability": "ui.canvas@1"
+        },
+        {
+          "id": "conversation",
+          "source": "capability",
+          "capability": "ai.generate@1"
+        },
+        {
+          "id": "prompt",
+          "source": "installation"
+        }
+      ],
+      "states": {
+        "loading": {
+          "type": "loadingState",
+          "text": "Loading…"
+        },
+        "empty": {
+          "type": "emptyState",
+          "text": "No project yet"
         },
         "error": {
           "type": "errorState",
@@ -2484,6 +2877,18 @@
       "route": "/module/digital.modula.builder/packages"
     },
     {
+      "id": "openBuilder",
+      "family": "route.open",
+      "label": "Open builder",
+      "route": "/module/digital.modula.builder/builder"
+    },
+    {
+      "id": "openBuilderChat",
+      "family": "route.open",
+      "label": "Open AI chat",
+      "route": "/module/digital.modula.builder/builder/chat"
+    },
+    {
       "id": "openReviews",
       "family": "route.open",
       "label": "Open review queue",
@@ -2628,6 +3033,221 @@
       "family": "settings.update",
       "label": "Save settings",
       "inputBinding": "builderSettings"
+    },
+    {
+      "id": "addHeading",
+      "family": "capability.invoke",
+      "label": "Add heading",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "addBlock",
+          "kind": "heading",
+          "props": {
+            "text": "Section heading"
+          }
+        }
+      }
+    },
+    {
+      "id": "addText",
+      "family": "capability.invoke",
+      "label": "Add text",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "addBlock",
+          "kind": "text",
+          "props": {
+            "text": "Write something here."
+          }
+        }
+      }
+    },
+    {
+      "id": "addButton",
+      "family": "capability.invoke",
+      "label": "Add button",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "addBlock",
+          "kind": "button",
+          "props": {
+            "label": "Tap me",
+            "action": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "addImage",
+      "family": "capability.invoke",
+      "label": "Add image",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "addBlock",
+          "kind": "image",
+          "props": {
+            "caption": "An image."
+          }
+        }
+      }
+    },
+    {
+      "id": "addList",
+      "family": "capability.invoke",
+      "label": "Add list",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "addBlock",
+          "kind": "list",
+          "props": {
+            "items": "First item\nSecond item"
+          }
+        }
+      }
+    },
+    {
+      "id": "addCard",
+      "family": "capability.invoke",
+      "label": "Add card",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "addBlock",
+          "kind": "card",
+          "props": {
+            "title": "Card title",
+            "body": "Card body."
+          }
+        }
+      }
+    },
+    {
+      "id": "addForm",
+      "family": "capability.invoke",
+      "label": "Add form",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "addBlock",
+          "kind": "form",
+          "types": [
+            "module",
+            "panel",
+            "extension",
+            "other"
+          ],
+          "props": {
+            "fields": "Name\nEmail"
+          }
+        }
+      }
+    },
+    {
+      "id": "addStats",
+      "family": "capability.invoke",
+      "label": "Add stats",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "addBlock",
+          "kind": "stats",
+          "types": [
+            "module",
+            "game",
+            "panel",
+            "other"
+          ],
+          "props": {
+            "items": "Users: 0\nGames: 0"
+          }
+        }
+      }
+    },
+    {
+      "id": "addChat",
+      "family": "capability.invoke",
+      "label": "Add chat",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "addBlock",
+          "kind": "chat",
+          "types": [
+            "module",
+            "panel",
+            "other"
+          ],
+          "props": {
+            "placeholder": "Say something…"
+          }
+        }
+      }
+    },
+    {
+      "id": "addGameCanvas",
+      "family": "capability.invoke",
+      "label": "Add game canvas",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "addBlock",
+          "kind": "game-canvas",
+          "types": [
+            "game"
+          ],
+          "props": {
+            "title": "Play"
+          }
+        }
+      }
+    },
+    {
+      "id": "addLeaderboard",
+      "family": "capability.invoke",
+      "label": "Add leaderboard",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "addBlock",
+          "kind": "leaderboard",
+          "types": [
+            "game"
+          ],
+          "props": {
+            "items": "Player one: 0"
+          }
+        }
+      }
+    },
+    {
+      "id": "submitCanvasDraft",
+      "family": "capability.invoke",
+      "label": "Submit as draft",
+      "capability": "ui.canvas@1",
+      "input": {
+        "defaults": {
+          "operation": "submitDraft"
+        }
+      },
+      "confirm": true
+    },
+    {
+      "id": "generateFromChat",
+      "family": "capability.invoke",
+      "label": "Send",
+      "capability": "ai.generate@1",
+      "inputBinding": "prompt",
+      "input": {
+        "defaults": {
+          "operation": "generate",
+          "canvasBinding": "project"
+        }
+      }
     }
   ],
   "navigation": {
@@ -2637,6 +3257,11 @@
         "id": "home",
         "viewId": "home",
         "label": "Builder"
+      },
+      {
+        "id": "builder",
+        "viewId": "builder",
+        "label": "Build"
       },
       {
         "id": "packages",
@@ -2686,7 +3311,10 @@
   },
   "capabilities": {
     "required": [],
-    "optional": []
+    "optional": [
+      "ui.canvas@1",
+      "ai.generate@1"
+    ]
   },
   "platformRequirements": {
     "platforms": [

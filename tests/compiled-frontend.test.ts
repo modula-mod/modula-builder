@@ -10,9 +10,11 @@
  * navigation, settings, capabilities, platforms and accessibility —
  * and that the IR agrees with the registries in `frontend/app/`.
  *
- * The canvas (`builder`) and the AI chat (`builder-chat`) are
- * deliberately absent from the IR: the bounded language cannot express
- * them (design doc 4.1/4.2). Their exclusion is asserted, not assumed.
+ * The canvas (`builder`) and the AI chat (`builder-chat`) compile
+ * through the `ui.canvas@1` / `ai.generate@1` host capabilities: the
+ * canvas is a `Canvas` node over a `useCapability` project binding with
+ * the palette as `ListRow` children, the chat is a `useCapability`
+ * conversation binding with a `capability.invoke` `generate` action.
  */
 import {execFileSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
@@ -25,6 +27,7 @@ import {BUILDER_ACTIONS} from '../frontend/app/actions.js'
 import {BUILDER_NAVIGATION} from '../frontend/app/navigation.js'
 import {BUILDER_RESOURCES} from '../frontend/lib/resources.js'
 import {BUILTIN_PACKAGES} from '../frontend/lib/packages.js'
+import {BLOCK_KINDS, defaultBlockProps} from '../frontend/lib/builder.js'
 import {SECURITY_CHECKLIST} from '../src/types.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -42,6 +45,7 @@ type IrNode = {
   valuePath?: string
   action?: string
   actions?: string[]
+  capability?: string
   records?: string
   field?: {id: string; type: string}
   [key: string]: unknown
@@ -51,10 +55,10 @@ type IrView = {
   kind: string
   title: string
   root: IrNode
-  bindings?: {id: string; source: string; recordType?: string; recordIdParam?: string; query?: Record<string, unknown>}[]
+  bindings?: {id: string; source: string; recordType?: string; recordIdParam?: string; capability?: string; query?: Record<string, unknown>}[]
   states?: Record<string, IrNode>
 }
-type IrAction = {id: string; family: string; functionId?: string; route?: string; recordParam?: string; recordIdBinding?: string; inputBinding?: string; recordType?: string; confirm?: boolean}
+type IrAction = {id: string; family: string; functionId?: string; route?: string; recordParam?: string; recordIdBinding?: string; inputBinding?: string; recordType?: string; confirm?: boolean; capability?: string; input?: {defaults?: Record<string, unknown>}}
 type IrRoute = {path: string; viewId: string; presentation?: string}
 
 const views: IrView[] = compiled.views
@@ -114,7 +118,7 @@ describe('compiled frontend shape', () => {
 
   it('has the real defineFrontend shape: settings, capabilities, platforms, accessibility', () => {
     expect(compiled.settings).toEqual({viewId: 'settings'})
-    expect(compiled.capabilities).toEqual({required: [], optional: []})
+    expect(compiled.capabilities).toEqual({required: [], optional: ['ui.canvas@1', 'ai.generate@1']})
     expect(compiled.platformRequirements).toEqual({platforms: ['ios', 'android', 'web']})
     expect(compiled.accessibility).toEqual({
       declaration: 'host-baseline-with-product-semantics',
@@ -125,13 +129,13 @@ describe('compiled frontend shape', () => {
     })
   })
 
-  it('has 12 routes and 12 views — the builder canvas and AI chat are excluded', () => {
-    expect(routes).toHaveLength(12)
-    expect(views).toHaveLength(12)
-    expect(routes.map((route) => route.viewId)).not.toContain('builder')
-    expect(routes.map((route) => route.viewId)).not.toContain('builder-chat')
-    expect(views.map((entry) => entry.id)).not.toContain('builder')
-    expect(views.map((entry) => entry.id)).not.toContain('builder-chat')
+  it('has 14 routes and 14 views — the builder canvas and AI chat are compiled', () => {
+    expect(routes).toHaveLength(14)
+    expect(views).toHaveLength(14)
+    expect(routes.map((route) => route.viewId)).toContain('builder')
+    expect(routes.map((route) => route.viewId)).toContain('builder-chat')
+    expect(views.map((entry) => entry.id)).toContain('builder')
+    expect(views.map((entry) => entry.id)).toContain('builder-chat')
   })
 
   it('has compiled routes matching the registry for the compiled screens', () => {
@@ -162,23 +166,22 @@ describe('compiled frontend shape', () => {
     }
   })
 
-  it('has navigation tabs for the 9 compiled top-level sections (no builder tab)', () => {
+  it('has navigation tabs for the 10 top-level sections, builder second', () => {
     expect(compiled.navigation.rootView).toBe('home')
     expect(compiled.navigation.backBehavior).toBe('host')
     const tabIds = compiled.navigation.tabs.map((tab: {viewId: string}) => tab.viewId)
-    expect(tabIds).toEqual(
-      BUILDER_NAVIGATION.items.filter((item) => item.id !== 'builder').map((item) => item.id),
-    )
+    expect(tabIds).toEqual(BUILDER_NAVIGATION.items.map((item) => item.id))
   })
 })
 
 describe('compiled actions', () => {
-  it('has 22 actions: 11 route.open, 9 function.invoke, 1 record.create, 1 settings.update', () => {
-    expect(actions).toHaveLength(22)
+  it('has 37 actions: 13 route.open, 9 function.invoke, 13 capability.invoke, 1 record.create, 1 settings.update', () => {
+    expect(actions).toHaveLength(37)
     const byFamily = new Map<string, number>()
     for (const action of actions) byFamily.set(action.family, (byFamily.get(action.family) ?? 0) + 1)
-    expect(byFamily.get('route.open')).toBe(11)
+    expect(byFamily.get('route.open')).toBe(13)
     expect(byFamily.get('function.invoke')).toBe(9)
+    expect(byFamily.get('capability.invoke')).toBe(13)
     expect(byFamily.get('record.create')).toBe(1)
     expect(byFamily.get('settings.update')).toBe(1)
   })
@@ -361,6 +364,61 @@ describe('compiled screens', () => {
     ])
     expect(fields('settings').find((field) => field.id === 'showAllEnrolmentStates')!.type).toBe('boolean')
     expect(referencedActions('settings')).toContain('saveSettings')
+  })
+
+  it('renders the builder canvas as a ui.canvas@1 surface with the BLOCK_KINDS palette', () => {
+    const builder = view('builder')
+    expect(builder.bindings).toHaveLength(1)
+    expect(builder.bindings![0]).toMatchObject({id: 'project', source: 'capability', capability: 'ui.canvas@1'})
+    const canvas = builder.root.children!.find((node) => node.type === 'canvas')!
+    expect(canvas).toBeDefined()
+    expect(canvas.capability).toBe('ui.canvas@1')
+    expect(canvas.binding).toBe('project')
+    // One palette row per block kind, in BLOCK_KINDS order, with the
+    // row label and the addBlock action carrying the same kind.
+    const rows = canvas.children!.filter((node) => node.type === 'listRow')
+    expect(rows).toHaveLength(BLOCK_KINDS.length)
+    const byActionId = new Map(actions.map((action) => [action.id, action]))
+    for (const [index, entry] of BLOCK_KINDS.entries()) {
+      const row = rows[index]!
+      expect(row.children!.map((child) => child.text)).toContain(entry.label)
+      const add = byActionId.get(row.action!)!
+      expect(add.family).toBe('capability.invoke')
+      expect(add.capability).toBe('ui.canvas@1')
+      expect(add.input!.defaults!['operation']).toBe('addBlock')
+      expect(add.input!.defaults!['kind']).toBe(entry.kind)
+      if (entry.types.length === 6) expect(add.input!.defaults!['types']).toBeUndefined()
+      else expect(add.input!.defaults!['types']).toEqual(entry.types)
+      // The host applies the module's own default props verbatim.
+      expect(add.input!.defaults!['props']).toEqual(defaultBlockProps(entry.kind))
+    }
+    const submit = byActionId.get('submitCanvasDraft')!
+    expect(submit.family).toBe('capability.invoke')
+    expect(submit.capability).toBe('ui.canvas@1')
+    expect(submit.input!.defaults!['operation']).toBe('submitDraft')
+    expect(submit.confirm).toBe(true)
+    expect(referencedActions('builder')).toContain('submitCanvasDraft')
+    expect(referencedActions('builder')).toContain('openBuilderChat')
+  })
+
+  it('renders the AI chat over the conversation binding with a generate action', () => {
+    const chat = view('builder-chat')
+    expect(chat.bindings!.map((binding) => binding.id).sort()).toEqual(['conversation', 'project', 'prompt'])
+    expect(chat.bindings!.find((binding) => binding.id === 'project')).toMatchObject({source: 'capability', capability: 'ui.canvas@1'})
+    expect(chat.bindings!.find((binding) => binding.id === 'conversation')).toMatchObject({source: 'capability', capability: 'ai.generate@1'})
+    expect(chat.bindings!.find((binding) => binding.id === 'prompt')!.source).toBe('installation')
+    expect(types('builder-chat').has('list')).toBe(true)
+    expect(types('builder-chat').has('listRow')).toBe(true)
+    const promptField = fields('builder-chat').find((field) => field.id === 'prompt')!
+    expect(promptField.type).toBe('multilineText')
+    const generate = actions.find((action) => action.id === 'generateFromChat')!
+    expect(generate.family).toBe('capability.invoke')
+    expect(generate.capability).toBe('ai.generate@1')
+    expect(generate.inputBinding).toBe('prompt')
+    expect(generate.input!.defaults!['operation']).toBe('generate')
+    expect(generate.input!.defaults!['canvasBinding']).toBe('project')
+    expect(referencedActions('builder-chat')).toContain('generateFromChat')
+    expect(referencedActions('builder-chat')).toContain('openBuilder')
   })
 
   it('declares loading, empty and error states matching the registry (minus unavailable)', () => {

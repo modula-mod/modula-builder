@@ -107,7 +107,7 @@
     {
       "id": "builder-chat",
       "title": "AI chat to build",
-      "description": "Describe what you want in natural language and the AI generates the structure — it appears on the canvas for refinement by chat or visually. The provider is pluggable (Nodus, a Moliboo, or an external model); the stub is a placeholder.",
+      "description": "Describe what you want in natural language and the AI generates the structure — it appears on the canvas for refinement by chat or visually. The host routes the prompt to a model provider; with no provider the chat is unavailable.",
       "path": "/module/digital.modula.builder/builder/chat",
       "states": [
         "loading",

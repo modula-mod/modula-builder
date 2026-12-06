@@ -7,10 +7,9 @@
  * plain data for the tests and the manifest builder. The compiled
  * frontend (`frontend/index.tsx`) declares the same routes with
  * `route(...)`; `tests/compiled-frontend.test.ts` asserts the two agree
- * (same paths, same viewIds, same presentations) for the 12 compiled
- * screens. The builder and builder-chat routes are declared here but
- * have no compiled screen yet — their screens are pending the
- * `ui.canvas@1` / `ai.generate@1` host-capability decisions (see
+ * (same paths, same viewIds, same presentations) for all 14 screens —
+ * including the builder canvas and the AI chat, which compile through
+ * the `ui.canvas@1` / `ai.generate@1` host capabilities (see
  * `frontend/screens/BuilderScreen.tsx` and
  * `frontend/screens/BuilderChatScreen.tsx`).
  *

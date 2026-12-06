@@ -17,12 +17,13 @@
  * empty / error); `permissionDenied`, `offline` and `unavailable`
  * stay registry-only — the host renders those from the registry.
  *
- * `compiled: false` marks the two screens the bounded language cannot
- * express yet: the visual builder canvas (`builder`, needs the
- * `ui.canvas@1` host capability) and the AI chat (`builder-chat`,
- * needs `ai.generate@1` plus a provider decision). They are declared
- * in the registry and the manifest, but have no compiled view in
- * `frontend/compiled-frontend.json`.
+ * `compiled: false` marks screens the bounded language cannot express
+ * yet. There are none at the moment: the visual builder canvas
+ * (`builder`, the host's `ui.canvas@1` surface) and the AI chat
+ * (`builder-chat`, `ai.generate@1` plus the host's model provider) are
+ * compiled — they are host capabilities, not vocabulary, declared
+ * optional in the compiled frontend so the module loads on hosts
+ * without them.
  */
 import {BUILDER_PATHS} from '../lib/routes.js'
 
@@ -59,16 +60,16 @@ export const BUILDER_SCREENS: ScreenEntry[] = [
     path: BUILDER_PATHS.builder,
     kind: 'dashboard',
     states: ALL_STATES,
-    compiled: false,
+    compiled: true,
   },
   {
     id: 'builder-chat',
     title: 'AI chat to build',
-    description: 'Describe what you want in natural language and the AI generates the structure — it appears on the canvas for refinement by chat or visually. The provider is pluggable (Nodus, a Moliboo, or an external model); the stub is a placeholder.',
+    description: 'Describe what you want in natural language and the AI generates the structure — it appears on the canvas for refinement by chat or visually. The host routes the prompt to a model provider; with no provider the chat is unavailable.',
     path: BUILDER_PATHS.builderChat,
     kind: 'dashboard',
     states: ALL_STATES,
-    compiled: false,
+    compiled: true,
   },
   {
     id: 'packages',

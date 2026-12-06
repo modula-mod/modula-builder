@@ -14,6 +14,20 @@
  * form draft (`inputBinding: 'securityReview'`) with the decision, and
  * the host refuses to approve without a passed attestation.
  *
+ * The canvas and the AI chat are `capability.invoke` actions against the
+ * versioned host capabilities (`ui.canvas@1` for the palette and the
+ * submit, `ai.generate@1` for chat-to-build): the host owns the canvas
+ * project and the conversation, so the product declares the operations
+ * (`addBlock` / `submitDraft` / `generate`) and the host executes them.
+ * An `addBlock` action carries the new block's initial props in
+ * `input.defaults.props` — the module's `defaultBlockProps` for the
+ * kind, written literally because the bounded language cannot call
+ * that function (its `switch` is outside what the compiler evaluates);
+ * `tests/compiled-frontend.test.ts` asserts the literals match
+ * `defaultBlockProps` one for one, so they cannot drift silently.
+ * The host applies them verbatim and never invents props.
+ * The module never names a model provider or holds a key.
+ *
  * This module is compiler input only: `action()` throws at runtime,
  * so no test or build script imports it. The compiled entry
  * (`frontend/index.tsx`) lists the actions in `defineFrontend`, and
@@ -24,6 +38,8 @@ import {action} from '@modula/product-ui'
 
 /** Navigation — one `route.open` per compiled top-level section. */
 export const openPackages = action({id: 'openPackages', family: 'route.open', label: 'Open packages', route: '/module/digital.modula.builder/packages'})
+export const openBuilder = action({id: 'openBuilder', family: 'route.open', label: 'Open builder', route: '/module/digital.modula.builder/builder'})
+export const openBuilderChat = action({id: 'openBuilderChat', family: 'route.open', label: 'Open AI chat', route: '/module/digital.modula.builder/builder/chat'})
 export const openReviews = action({id: 'openReviews', family: 'route.open', label: 'Open review queue', route: '/module/digital.modula.builder/reviews'})
 export const openSubmissions = action({id: 'openSubmissions', family: 'route.open', label: 'Open submissions', route: '/module/digital.modula.builder/submissions'})
 export const openNewSubmission = action({id: 'openNewSubmission', family: 'route.open', label: 'New submission', route: '/module/digital.modula.builder/submissions/new'})
@@ -53,3 +69,32 @@ export const createDraft = action({id: 'createDraft', family: 'record.create', l
 
 /** Save the settings form draft (installation scope). */
 export const saveSettings = action({id: 'saveSettings', family: 'settings.update', label: 'Save settings', inputBinding: 'builderSettings'})
+
+/**
+ * Canvas palette — one `capability.invoke` `addBlock` per block kind.
+ * The kinds and their per-type availability mirror `BLOCK_KINDS` in
+ * `frontend/lib/builder.ts`; kinds available for every type omit
+ * `types` (absent means all types). The host filters the palette rows
+ * by the current project type and rejects an add the type cannot use.
+ */
+export const addHeading = action({id: 'addHeading', family: 'capability.invoke', label: 'Add heading', capability: 'ui.canvas@1', input: {defaults: {operation: 'addBlock', kind: 'heading', props: {text: 'Section heading'}}}})
+export const addText = action({id: 'addText', family: 'capability.invoke', label: 'Add text', capability: 'ui.canvas@1', input: {defaults: {operation: 'addBlock', kind: 'text', props: {text: 'Write something here.'}}}})
+export const addButton = action({id: 'addButton', family: 'capability.invoke', label: 'Add button', capability: 'ui.canvas@1', input: {defaults: {operation: 'addBlock', kind: 'button', props: {label: 'Tap me', action: ''}}}})
+export const addImage = action({id: 'addImage', family: 'capability.invoke', label: 'Add image', capability: 'ui.canvas@1', input: {defaults: {operation: 'addBlock', kind: 'image', props: {caption: 'An image.'}}}})
+export const addList = action({id: 'addList', family: 'capability.invoke', label: 'Add list', capability: 'ui.canvas@1', input: {defaults: {operation: 'addBlock', kind: 'list', props: {items: 'First item\nSecond item'}}}})
+export const addCard = action({id: 'addCard', family: 'capability.invoke', label: 'Add card', capability: 'ui.canvas@1', input: {defaults: {operation: 'addBlock', kind: 'card', props: {title: 'Card title', body: 'Card body.'}}}})
+export const addForm = action({id: 'addForm', family: 'capability.invoke', label: 'Add form', capability: 'ui.canvas@1', input: {defaults: {operation: 'addBlock', kind: 'form', types: ['module', 'panel', 'extension', 'other'], props: {fields: 'Name\nEmail'}}}})
+export const addStats = action({id: 'addStats', family: 'capability.invoke', label: 'Add stats', capability: 'ui.canvas@1', input: {defaults: {operation: 'addBlock', kind: 'stats', types: ['module', 'game', 'panel', 'other'], props: {items: 'Users: 0\nGames: 0'}}}})
+export const addChat = action({id: 'addChat', family: 'capability.invoke', label: 'Add chat', capability: 'ui.canvas@1', input: {defaults: {operation: 'addBlock', kind: 'chat', types: ['module', 'panel', 'other'], props: {placeholder: 'Say something…'}}}})
+export const addGameCanvas = action({id: 'addGameCanvas', family: 'capability.invoke', label: 'Add game canvas', capability: 'ui.canvas@1', input: {defaults: {operation: 'addBlock', kind: 'game-canvas', types: ['game'], props: {title: 'Play'}}}})
+export const addLeaderboard = action({id: 'addLeaderboard', family: 'capability.invoke', label: 'Add leaderboard', capability: 'ui.canvas@1', input: {defaults: {operation: 'addBlock', kind: 'leaderboard', types: ['game'], props: {items: 'Player one: 0'}}}})
+
+/** Submit the canvas project as a Forge draft (host packages the project). */
+export const submitCanvasDraft = action({id: 'submitCanvasDraft', family: 'capability.invoke', label: 'Submit as draft', capability: 'ui.canvas@1', input: {defaults: {operation: 'submitDraft'}}, confirm: true})
+
+/**
+ * Generate from the AI chat: the host routes the prompt form to its model
+ * provider and applies the generated plan to the `project` canvas binding
+ * on the same view. The module never names a provider or holds a key.
+ */
+export const generateFromChat = action({id: 'generateFromChat', family: 'capability.invoke', label: 'Send', capability: 'ai.generate@1', inputBinding: 'prompt', input: {defaults: {operation: 'generate', canvasBinding: 'project'}}})

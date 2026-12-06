@@ -155,8 +155,9 @@ frontend/
   lib/                      api.ts (typed client, security gate, type mapping),
                             drafts.ts (DraftStore), routes.ts, resources.ts,
                             new-submission.ts (form rules)
-  screens/                  The 14 screens (12 compiled to IR; builder + builder-chat
-                            are capability-pending notices, not in the artifact)
+  screens/                  The 14 screens, all compiled to IR — builder +
+                            builder-chat compile through the ui.canvas@1 /
+                            ai.generate@1 host capabilities
   components/               StatusPill, ContributionTypePill,
                             SubmitterBadge, DraftRow, SecurityReviewSection
   frontend.manifest.json    The emitted declarative artifact (deterministic)
@@ -164,7 +165,7 @@ frontend/
 scripts/                    validate-manifest.mjs (ported registry validator),
                             stamp-manifest-checksum.mjs, build-frontend-manifest.mjs,
                             verify-frontend-architecture.mjs, verify-release.mjs
-tests/                      96 vitest tests (manifest, boundary, API client,
+tests/                      98 vitest tests (manifest, boundary, API client,
                             frontend registries, compiled frontend IR, DraftStore,
                             fork, builder)
 docs/                       contribution-types-and-security-review.md
@@ -212,9 +213,10 @@ that PR being merged first — the extension vocabulary is not in
   (`createBuilderFrontend` + `BuilderApp.tsx`) is gone; the host loads
   `frontend/compiled-frontend.json` and builds its session with
   `createAppContext` (`frontend/app/context.ts`).
-- 12 of 14 screens compile to IR (12 routes, 12 views, 22 actions —
-  11 `route.open`, 9 `function.invoke` matching the manifest functions
-  one for one, 1 `record.create`, 1 `settings.update`). Callbacks are
+- All 14 screens compile to IR (14 routes, 14 views, 37 actions —
+  13 `route.open`, 9 `function.invoke` matching the manifest functions
+  one for one, 13 `capability.invoke`, 1 `record.create`, 1
+  `settings.update`). Callbacks are
   gone: navigation is `route.open`, mutations are `function.invoke`,
   lists are `useRecords` / `useRecord` bindings with `RecordList` /
   `RecordRow`, filters are `Filter` + `filterParam`, search is `Search`,
@@ -223,17 +225,23 @@ that PR being merged first — the extension vocabulary is not in
   (the approve gate stays in the host function). Record types the host
   must serve: `forge-draft`, `enrolment`, `publisher`, `organisation`,
   `developer-product`, `install-code`, `release-job`.
-- The builder canvas and the AI chat are NOT in the compiled artifact
-  (design doc 4.1/4.2): they need the `ui.canvas@1` / `ai.generate@1`
-  host capabilities, a separate decision. Their screens are static
-  capability-pending notices, still declared in the registry and the
-  manifest, with no compiled view or route. The previous runtime
-  implementation is preserved in git history at `e67a063`.
+- The builder canvas and the AI chat compile through the versioned host
+  capabilities (`ui.canvas@1` / `ai.generate@1`, admitted in
+  modula-product-standard with a neutral fixture): the canvas is a
+  `Canvas` node over a `useCapability` project binding with the
+  `BLOCK_KINDS` palette as `ListRow` rows (`addBlock` actions) and a
+  `submitDraft` action; the chat is a `useCapability` conversation
+  binding plus a `useForm` prompt and a `capability.invoke` `generate`
+  action that applies the plan to the canvas project. Both capabilities
+  are declared optional, so the module loads on hosts without them. The
+  previous runtime implementation is preserved in git history at
+  `e67a063`; its pure logic (`frontend/lib/builder.ts`,
+  `frontend/lib/ai-provider.ts`) stays tested.
 - `tsconfig.json` is `module: ESNext` + `moduleResolution: Bundler`:
   the compiler only resolves extensionless relative imports, which
   NodeNext resolution forbids; the compiled files use extensionless
   imports, everything else keeps `.js` imports.
-- Tests: 96/96 (was 74). `tests/compiled-frontend.test.ts` (22 tests)
+- Tests: 98/98 (was 74). `tests/compiled-frontend.test.ts` (24 tests)
   compiles the TSX fresh with the real compiler and asserts the IR
   against the registries; the validation helpers moved to
   `frontend/lib/new-submission.ts` (the compiled screen cannot run
@@ -245,8 +253,18 @@ that PR being merged first — the extension vocabulary is not in
 |-------|--------|
 | `npm run typecheck` (`tsc --noEmit`, strict) | **Clean, 0 errors** |
 | `npm test` (vitest) | **96/96 passed** (8 files) |
-| `npm run build` (tsc + compile frontend + manifest + architecture guard + stamp) | **141/141 architecture checks passed**; compiled artifact 92,238 bytes (12 routes, 12 views, 22 actions); frontend artifact 12,985 bytes |
+| `npm run build` (tsc + compile frontend + manifest + architecture guard + stamp) | **141/141 architecture checks passed**; compiled artifact 108,245 bytes (14 routes, 14 views, 37 actions); frontend artifact 12,986 bytes |
 | `node scripts/verify-release.mjs` | **8/10 — the 2 failures are the expected packaging items** (unbound source commit ×2). The stand-in check passes. |
+
+**Verified 2026-12-06 ~02:10 (host capabilities wiring):**
+
+| Check | Result |
+|-------|--------|
+| `npm run typecheck` (`tsc --noEmit`, strict) | **Clean, 0 errors** |
+| `npm test` (vitest) | **98/98 passed** (8 files) |
+| `npm run build` (tsc + compile frontend + manifest + architecture guard + stamp) | **141/141 architecture checks passed**; compiled artifact 108,245 bytes (14 routes, 14 views, 37 actions) |
+| `node scripts/verify-release.mjs` | **8/10 — the 2 failures are the expected packaging items** (unbound source commit ×2) |
+| MPS validation of the compiled IR (new rules MPS-FRONTEND-158–166) | **No new diagnostics** — the re-scoped artifact produces exactly the same 30 pre-existing MPS-FRONTEND-100 diagnostics (resources-view long texts) as the dbfbac0 artifact |
 
 **Known limitations of the migration** (all documented in the screen
 headers and the PR body): per-permission flagging, review history,
