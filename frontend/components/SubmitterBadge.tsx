@@ -1,17 +1,14 @@
 /**
  * SubmitterBadge — who submitted a draft.
  *
- * Third-party drafts are badged prominently: they are the ones the
- * security review exists for, and a reviewer should see at a glance which
- * drafts in the queue are third-party. First-party drafts are badged
- * quietly. Unknown (older server drafts) shows nothing rather than
- * guessing.
+ * A `Badge` whose text the host resolves from the row record's
+ * `submitterKind` field. Third-party drafts are the ones the security
+ * review exists for; the host renders the badge from the raw value.
+ * Unknown (older server drafts) renders an empty badge — the bounded
+ * language cannot branch on a missing field.
  */
-import {Text} from '@modula/product-ui'
-import type {SubmitterKind} from '../../src/types.js'
+import {Badge, type BindingRef} from '@modula/product-ui'
 
-export function SubmitterBadge(props: {kind: SubmitterKind | undefined}) {
-  if (props.kind === 'thirdParty') return <Text variant="badge-warning">Third-party</Text>
-  if (props.kind === 'firstParty') return <Text variant="badge">First-party</Text>
-  return null
+export function SubmitterBadge({binding}: {binding: BindingRef}) {
+  return <Badge binding={binding} valuePath="submitterKind" />
 }

@@ -66,14 +66,13 @@ assets/icon.svg             The Builder mark
 schemas/                    JSON Schemas (settings, drafts, decisions, security review, …)
 src/                        Domain types, the enrolment boundary, the module entry
 frontend/
-  index.tsx                 Registration-only entrypoint
-  app/                      Data registries: routes, screens, actions, navigation, BuilderApp
-  lib/                      Typed API client, DraftStore, routes, bundled resources
-  screens/                  The 11 screens (declarative, @modula/product-ui)
-  components/               Shared rows, pills, the state shell, the security review section
+  index.tsx                 Compiled MPS frontend definition (defineFrontend — compiler input, not runtime code)
+  app/                      Data registries: routes, screens, actions, navigation; compiled-actions (declared actions)
+  lib/                      Typed API client, DraftStore, routes, bundled resources, new-submission rules
+  screens/                  The 14 screens (12 compiled to IR + builder/chat pending a host capability)
+  components/               DraftRow, pills, the security review form
   frontend.manifest.json    The emitted declarative artifact (built, deterministic)
-vendor/product-ui/          LOCAL STAND-IN for @modula/product-ui — replaced by the real
-                            package at packaging; never ship it
+  compiled-frontend.json    The compiled MPS frontend IR (built, deterministic)
 scripts/                    Manifest validator, checksum stamper, frontend manifest
                             builder, architecture guard, release verifier
 tests/                      vitest: manifest, boundary, API client, frontend, drafts
@@ -86,15 +85,16 @@ docs/                       Design: contribution types + security review
 npm install
 npm run typecheck   # tsc --noEmit
 npm test            # vitest
-npm run build       # tsc + frontend manifest + architecture guard + checksum stamp
+npm run build       # tsc + compile frontend + manifest + architecture guard + checksum stamp
 npm run verify      # build + test + release verification
 npm run manifest:validate   # the ported registry validator, standalone
 ```
 
 `npm run verify` fails before packaging, on purpose: the source commit is
-still the unbound placeholder (the repo does not exist yet) and
-`@modula/product-ui` is still the local stand-in. Both are filled at
-packaging — see `REPORT.md` § "What it needs to publish".
+still the unbound placeholder. That is filled at packaging — see `REPORT.md`
+§ "What it needs to publish". `@modula/product-ui` is the real package now
+(`file:../modula-product-standard/packages/product-ui`); the frontend is
+compiled to MPS IR by `scripts/compile-frontend.mjs` during the build.
 
 ## Design notes
 

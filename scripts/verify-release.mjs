@@ -99,7 +99,7 @@ check(
 const failures = results.filter((result) => !result.ok)
 console.log(`\n${results.length - failures.length}/${results.length} checks passed${failures.length ? `, ${failures.length} failed` : ''}`)
 if (failures.length > 0) {
-  console.log('\nThis is expected before packaging: the source commit is unbound and @modula/product-ui is still the local stand-in.')
-  console.log('Both are filled at packaging (see REPORT.md § "What it needs to publish").')
+  console.log('\nThis is expected before packaging: the source commit is unbound.')
+  console.log('It is filled at packaging (see REPORT.md § "What it needs to publish").')
   process.exit(1)
 }

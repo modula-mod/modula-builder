@@ -10,6 +10,21 @@
       "presentation": "push"
     },
     {
+      "path": "/module/digital.modula.builder/builder",
+      "screenId": "builder",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/builder/chat",
+      "screenId": "builder-chat",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/packages",
+      "screenId": "packages",
+      "presentation": "push"
+    },
+    {
       "path": "/module/digital.modula.builder/reviews",
       "screenId": "reviews",
       "presentation": "push"
@@ -66,6 +81,48 @@
       "title": "Builder",
       "description": "Programme home: my membership, the review queue at a glance, my submissions by contribution type, and the programme sections.",
       "path": "/module/digital.modula.builder",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "builder",
+      "title": "Build",
+      "description": "The visual builder: pick the contribution type, add blocks from the palette, arrange them on the canvas, edit properties, preview live, and submit as a Forge draft.",
+      "path": "/module/digital.modula.builder/builder",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "builder-chat",
+      "title": "AI chat to build",
+      "description": "Describe what you want in natural language and the AI generates the structure — it appears on the canvas for refinement by chat or visually. The provider is pluggable (Nodus, a Moliboo, or an external model); the stub is a placeholder.",
+      "path": "/module/digital.modula.builder/builder/chat",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "packages",
+      "title": "Packages",
+      "description": "The builder library: curated packages of ready-made components and blocks. Browse by type, search, open a package, and drop a component into the current project.",
+      "path": "/module/digital.modula.builder/packages",
       "states": [
         "loading",
         "empty",
@@ -297,85 +354,80 @@
     }
   ],
   "navigation": {
-    "kind": "tabs",
-    "items": [
+    "rootView": "home",
+    "tabs": [
       {
         "id": "home",
-        "title": "Builder",
-        "path": "/module/digital.modula.builder"
+        "viewId": "home",
+        "label": "Builder"
+      },
+      {
+        "id": "builder",
+        "viewId": "builder",
+        "label": "Build"
+      },
+      {
+        "id": "packages",
+        "viewId": "packages",
+        "label": "Packages"
       },
       {
         "id": "reviews",
-        "title": "Review queue",
-        "path": "/module/digital.modula.builder/reviews"
+        "viewId": "reviews",
+        "label": "Review queue"
       },
       {
         "id": "submissions",
-        "title": "Submissions",
-        "path": "/module/digital.modula.builder/submissions"
+        "viewId": "submissions",
+        "label": "Submissions"
       },
       {
         "id": "enrolment",
-        "title": "Enrolment",
-        "path": "/module/digital.modula.builder/enrolment"
+        "viewId": "enrolment",
+        "label": "Enrolment"
       },
       {
         "id": "publishers",
-        "title": "Publishers",
-        "path": "/module/digital.modula.builder/publishers"
+        "viewId": "publishers",
+        "label": "Publishers"
       },
       {
         "id": "releases",
-        "title": "Releases",
-        "path": "/module/digital.modula.builder/releases"
+        "viewId": "releases",
+        "label": "Releases"
       },
       {
         "id": "resources",
-        "title": "Resources",
-        "path": "/module/digital.modula.builder/resources"
+        "viewId": "resources",
+        "label": "Resources"
       },
       {
         "id": "settings",
-        "title": "Settings",
-        "path": "/module/digital.modula.builder/settings"
+        "viewId": "settings",
+        "label": "Settings"
       }
-    ]
+    ],
+    "backBehavior": "host"
   },
   "settings": {
-    "id": "digital.modula.builder.settings.main",
-    "schemaRef": "schemas/builder-settings.v1.schema.json",
-    "scope": "installation",
-    "title": "Builder settings"
+    "viewId": "settings"
   },
   "capabilities": {
-    "supportsAi": false,
-    "supportsApis": false,
-    "supportsHooks": false,
-    "supportsJobs": false,
-    "supportsSearch": false,
-    "supportsServices": false,
-    "supportsStorage": true,
-    "supportsWidgets": true,
-    "version": "2.0.0"
+    "required": [],
+    "optional": []
   },
   "platformRequirements": {
     "platforms": [
-      "server",
-      "web",
       "ios",
-      "android"
-    ],
-    "minimumGreenfieldVersion": "0.1.0",
-    "minimumModulaHostVersion": "1.1.0",
-    "protocolVersions": [
-      "greenfield.v1",
-      "modula-module-standard.v1"
+      "android",
+      "web"
     ]
   },
   "accessibility": {
-    "language": "en-GB",
-    "textDirection": "ltr",
-    "supportsVoiceOver": true,
-    "supportsDynamicType": true
+    "declaration": "host-baseline-with-product-semantics",
+    "screenReader": true,
+    "scalableText": true,
+    "keyboardNavigation": true,
+    "reduceMotion": true
   }
 }

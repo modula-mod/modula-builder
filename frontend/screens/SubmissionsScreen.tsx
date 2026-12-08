@@ -1,73 +1,32 @@
 /**
  * Submissions — my Forge drafts, by contribution type.
  *
- * Drafts this module created, resolved one by one through
- * GET /v1/forge/drafts/:id (there is no list endpoint yet — the DraftStore
- * keeps the local record). A draft that fails to resolve is reported, not
- * fatal: one bad row never hides the rest. The type filter works on the
- * locally recorded type; drafts the server returns with a type use it.
+ * A record list over `forge-draft` with the host-owned filter and sort
+ * parameters. The old screen resolved drafts one by one through the
+ * DraftStore (there is no list endpoint yet) and reported the ones
+ * that failed to resolve — that resolution is host-side now: the
+ * `myDrafts` binding is the host's list, and one bad row never hides
+ * the rest because the host owns the list. The type filter and the
+ * sort were view-local state; they are a `Filter` and a `Sort` bound
+ * to the records now.
  */
-import {Button, List, Section, Stack, Tabs, Text} from '@modula/product-ui'
-import type {AppContext} from '../app/context.js'
-import type {ScreenState} from '../app/screens.js'
-import {BUILDER_PATHS} from '../lib/routes.js'
-import {CONTRIBUTION_TYPES, type ContributionType, type ForgeDraft} from '../../src/types.js'
-import {DraftRow} from '../components/DraftRow.js'
-import {ScreenShell} from '../components/ScreenShell.js'
+import {Button, Filter, RecordList, Section, Sort, Stack, Text, useRecords} from '@modula/product-ui'
+import {openNewSubmission, openSubmission} from '../app/compiled-actions'
+import {DraftRow} from '../components/DraftRow'
 
-export type SubmissionsScreenProps = {
-  context: AppContext
-  drafts?: ForgeDraft[]
-  failed?: string[]
-  typeFilter?: ContributionType | 'all'
-  onTypeFilterChange?: (type: ContributionType | 'all') => void
-  state?: ScreenState | 'ready'
-  error?: string
-  navigate?: (path: string) => void
-}
-
-export function SubmissionsScreen(props: SubmissionsScreenProps) {
-  const typeFilter = props.typeFilter ?? 'all'
-  const all = props.drafts ?? []
-  const drafts = typeFilter === 'all' ? all : all.filter((draft) => draft.contributionType === typeFilter)
-  const failed = props.failed ?? []
-
+export function SubmissionsScreen() {
+  const myDrafts = useRecords({id: 'myDrafts', type: 'forge-draft', filterParam: 'filter', sortParam: 'sort', limit: 50})
   return (
-    <ScreenShell
-      state={props.state}
-      error={props.error}
-      emptyTitle="No submissions yet"
-      emptyBody="Start a Forge draft: pick the contribution type first, then the identifier, version, name and permissions."
-    >
-      <Stack>
-        <Section title="Submissions">
-          <Text>
-            {all.length} draft{all.length === 1 ? '' : 's'} I created, across all contribution types.
-          </Text>
-          {failed.length > 0 && (
-            <Text variant="subtitle">
-              {failed.length} draft{failed.length === 1 ? '' : 's'} could not be resolved ({failed.join(', ')}). They
-              stay on the server; the local record is kept.
-            </Text>
-          )}
-          <Button title="New submission" onPress={() => props.navigate?.(BUILDER_PATHS.newSubmission)} />
-        </Section>
-        <Tabs>
-          <Button title="All types" onPress={() => props.onTypeFilterChange?.('all')} />
-          {CONTRIBUTION_TYPES.map((entry) => (
-            <Button key={entry.type} title={entry.label} onPress={() => props.onTypeFilterChange?.(entry.type)} />
-          ))}
-        </Tabs>
-        <List>
-          {drafts.map((draft) => (
-            <DraftRow
-              key={draft.draftId}
-              draft={draft}
-              onPress={() => props.navigate?.(BUILDER_PATHS.submissionDetail(draft.draftId))}
-            />
-          ))}
-        </List>
-      </Stack>
-    </ScreenShell>
+    <Stack>
+      <Section title="Submissions">
+        <Text>Drafts I created, across all contribution types.</Text>
+        <Button label="New submission" action={openNewSubmission} />
+        <Filter label="Contribution type" records={myDrafts} />
+        <Sort label="Sort" records={myDrafts} />
+        <RecordList records={myDrafts} action={openSubmission}>
+          <DraftRow binding={myDrafts} />
+        </RecordList>
+      </Section>
+    </Stack>
   )
 }

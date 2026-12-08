@@ -263,23 +263,40 @@ export class BuilderApi {
   // ---- Forge review queue (admin) ----
 
   /** Drafts awaiting review, oldest first, optionally filtered by
-   *  contribution type and/or submitter kind. The filter is client-side:
-   *  the server's review-queue endpoint has no filter yet (server
-   *  follow-up). Drafts the module created carry their type locally;
-   *  older server drafts without a type appear under 'all' only. */
+   *  contribution type, submitter kind, status, and a name/id search
+   *  query, and sorted oldest or newest. The filter is client-side: the
+   *  server's review-queue endpoint has no filter yet (server follow-up).
+   *  Drafts the module created carry their type locally; older server
+   *  drafts without a type appear under 'all' only. */
   async listReviewQueue(filter: {
     contributionType?: ContributionType | 'all'
     submitterKind?: SubmitterKind | 'all'
+    status?: ForgeDraftStatus | 'all'
+    query?: string
+    sort?: 'oldest' | 'newest'
   } = {}): Promise<ForgeDraft[]> {
     const data = await this.request<{items?: ForgeDraft[]} | ForgeDraft[]>('GET', '/v1/admin/forge/reviews')
     const items = Array.isArray(data) ? data : (data.items ?? [])
     const type = filter.contributionType ?? 'all'
     const kind = filter.submitterKind ?? 'all'
-    return items.filter((draft) => {
+    const status = filter.status ?? 'all'
+    const query = (filter.query ?? '').trim().toLowerCase()
+    const sort = filter.sort ?? 'oldest'
+    const filtered = items.filter((draft) => {
       if (type !== 'all' && draft.contributionType !== undefined && draft.contributionType !== type) return false
       if (kind !== 'all' && draft.submitterKind !== undefined && draft.submitterKind !== kind) return false
+      if (status !== 'all' && draft.status !== status) return false
+      if (query) {
+        const haystack = `${draft.name ?? ''} ${draft.title ?? ''} ${draft.contributionId ?? ''} ${draft.moduleId} ${draft.draftId}`.toLowerCase()
+        if (!haystack.includes(query)) return false
+      }
       return true
     })
+    const byCreated = (draft: ForgeDraft): string => draft.createdAt ?? draft.draftId
+    filtered.sort((a, b) =>
+      sort === 'newest' ? byCreated(b).localeCompare(byCreated(a)) : byCreated(a).localeCompare(byCreated(b)),
+    )
+    return filtered
   }
 
   /** Decide a review. Approving REQUIRES a completed security /
@@ -288,12 +305,15 @@ export class BuilderApi {
    *  refuses to approve without it. The attestation is carried in the
    *  reason sent to the server until the server has a dedicated
    *  security-review endpoint (server follow-up). Rejecting requires a
-   *  reason, as before. */
+   *  reason, as before. When the draft declares permissions, the
+   *  attestation gains a permissions summary line so the decision
+   *  records what was reviewed. */
   decideReview(
     draftId: string,
     decision: 'approve' | 'reject',
     reason?: string,
     securityReview?: SecurityReview,
+    permissionsSummary?: {declared: number; reviewed: number; flagged: number} | undefined,
   ): Promise<ForgeDraft> {
     if (decision === 'reject' && !reason?.trim()) {
       return Promise.reject(
@@ -313,7 +333,13 @@ export class BuilderApi {
       decision === 'approve' && securityReview
         ? `Security review: passed${securityReview.notes ? ` — ${securityReview.notes}` : ''}.`
         : undefined
-    const composedReason = [attestation, reason?.trim() || undefined].filter(Boolean).join(' ')
+    const permissionsLine =
+      decision === 'approve' && permissionsSummary
+        ? `Permissions: ${permissionsSummary.declared} declared, ${permissionsSummary.reviewed} reviewed, ${permissionsSummary.flagged} flagged.`
+        : undefined
+    const composedReason = [attestation, permissionsLine, reason?.trim() || undefined]
+      .filter(Boolean)
+      .join(' ')
     return this.request<ForgeDraft>(
       'POST',
       `/v1/admin/forge/reviews/${encodeURIComponent(draftId)}/${decision}`,

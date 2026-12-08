@@ -164,6 +164,48 @@ describe('BuilderApi', () => {
     expect(calls).toHaveLength(1)
   })
 
+  it('filters the review queue by status, search query and sort, client-side', async () => {
+    const queue: ForgeDraft[] = [
+      {...DRAFT, createdAt: '2026-12-01T10:00:00Z'},
+      {...DRAFT, draftId: '22222222-2222-4222-8222-222222222222', moduleId: 'digital.modula.vault-notes', name: 'Vault Notes', contributionType: 'module', contributionId: 'digital.modula.vault-notes', status: 'draft', createdAt: '2026-12-02T10:00:00Z'},
+      {...DRAFT, draftId: '33333333-3333-4333-8333-333333333333', moduleId: 'digital.modula.games.orbit-arena', name: 'Orbit Arena', contributionType: 'game', contributionId: 'digital.modula.games.orbit-arena', submitterKind: 'thirdParty', status: 'approved', createdAt: '2026-12-03T10:00:00Z'},
+    ]
+    const {host} = stubHost(() => ok({items: queue}))
+    const api = new BuilderApi(host)
+    expect((await api.listReviewQueue({status: 'draft'})).length).toBe(1)
+    expect((await api.listReviewQueue({status: 'approved'})).length).toBe(1)
+    expect((await api.listReviewQueue({query: 'orbit'})).length).toBe(1)
+    expect((await api.listReviewQueue({query: 'VAULT'})).length).toBe(1)
+    expect((await api.listReviewQueue({query: 'no-such-draft'})).length).toBe(0)
+    const newest = await api.listReviewQueue({sort: 'newest'})
+    expect(newest.map((draft) => draft.draftId)).toEqual([
+      '33333333-3333-4333-8333-333333333333',
+      '22222222-2222-4222-8222-222222222222',
+      '11111111-1111-4111-8111-111111111111',
+    ])
+    const oldest = await api.listReviewQueue({sort: 'oldest'})
+    expect(oldest[0]!.draftId).toBe('11111111-1111-4111-8111-111111111111')
+  })
+
+  it('carries the permissions summary in the approve attestation', async () => {
+    const {host, calls} = stubHost(() => ok({...DRAFT, status: 'approved'}))
+    const api = new BuilderApi(host)
+    await api.decideReview(DRAFT.draftId, 'approve', 'Ship it.', PASSED_SECURITY, {
+      declared: 3,
+      reviewed: 3,
+      flagged: 0,
+    })
+    expect(String(calls[0]!.body.reason ?? '')).toContain('Permissions: 3 declared, 3 reviewed, 0 flagged.')
+    const flagged = stubHost(() => ok({...DRAFT, status: 'approved'}))
+    const flaggedApi = new BuilderApi(flagged.host)
+    await flaggedApi.decideReview(DRAFT.draftId, 'approve', 'Ship it.', PASSED_SECURITY, {
+      declared: 2,
+      reviewed: 2,
+      flagged: 1,
+    })
+    expect(String(flagged.calls[0]!.body.reason ?? '')).toContain('Permissions: 2 declared, 2 reviewed, 1 flagged.')
+  })
+
   it('follows cursor pagination in listAll', async () => {
     const {host} = stubHost((call) => {
       if (call.url.includes('cursor=page-2')) return ok({items: [{codeId: 'c2'}], nextCursor: null, hasMore: false})

@@ -1,83 +1,43 @@
 /**
  * Review queue.
  *
- * Forge drafts awaiting review, across all contribution types. Filter by
- * type and by submitter kind; third-party drafts are badged so a reviewer
- * sees at a glance which drafts need the fullest scrutiny. The filter is
- * applied by the client (`BuilderApi.listReviewQueue`); the host passes
- * the filtered drafts and the current filter, and this screen renders
- * them. Tapping a draft opens its detail (a sheet), where the security
- * review comes first.
+ * Forge drafts awaiting review, across all contribution types, as a
+ * record list: `useRecords` over `forge-draft` with the host-owned
+ * search, filter and sort parameters, a `Search` and a `Filter` bound
+ * to the records, and a `RecordList` whose rows open the draft's
+ * detail sheet. Third-party drafts are badged in the row so a reviewer
+ * sees at a glance which drafts need the fullest scrutiny.
+ *
+ * The old filter tabs (All types / Module / Game / …, All submitters,
+ * All statuses, Oldest / Newest) called `set({…Filter: …})` on
+ * view-local state. That state does not exist in the bounded language:
+ * the filter value is a route/query parameter owned by the host, and
+ * the `Filter` component bound to the records expresses it. The
+ * per-type, per-submitter and per-status tabs are therefore one
+ * `Filter` each in the host's filter UI, not buttons in this screen.
  */
-import {Button, List, Row, Section, Stack, Tabs, Text} from '@modula/product-ui'
-import type {AppContext} from '../app/context.js'
-import type {ScreenState} from '../app/screens.js'
-import {BUILDER_PATHS} from '../lib/routes.js'
-import {CONTRIBUTION_TYPES, type ContributionType, type ForgeDraft, type SubmitterKind} from '../../src/types.js'
-import {DraftRow} from '../components/DraftRow.js'
-import {ScreenShell} from '../components/ScreenShell.js'
+import {Filter, RecordList, Search, Section, Sort, Stack, Text, useRecords} from '@modula/product-ui'
+import {openReview} from '../app/compiled-actions'
+import {DraftRow} from '../components/DraftRow'
 
-export type ReviewQueueFilter = {
-  contributionType: ContributionType | 'all'
-  submitterKind: SubmitterKind | 'all'
-}
-
-export type ReviewsScreenProps = {
-  context: AppContext
-  drafts?: ForgeDraft[]
-  filter?: ReviewQueueFilter
-  onFilterChange?: (filter: ReviewQueueFilter) => void
-  state?: ScreenState | 'ready'
-  error?: string
-  navigate?: (path: string) => void
-}
-
-export function ReviewsScreen(props: ReviewsScreenProps) {
-  const filter: ReviewQueueFilter = props.filter ?? {contributionType: 'all', submitterKind: 'all'}
-  const drafts = props.drafts ?? []
-  const emptyBody =
-    filter.contributionType === 'all' && filter.submitterKind === 'all'
-      ? 'No drafts are awaiting review.'
-      : 'No drafts match this filter.'
-
-  function setType(type: ContributionType | 'all'): void {
-    props.onFilterChange?.({...filter, contributionType: type})
-  }
-
-  function setKind(kind: SubmitterKind | 'all'): void {
-    props.onFilterChange?.({...filter, submitterKind: kind})
-  }
-
+export function ReviewsScreen() {
+  const reviewQueue = useRecords({id: 'reviewQueue', type: 'forge-draft', searchParam: 'q', filterParam: 'filter', sortParam: 'sort', limit: 50})
   return (
-    <ScreenShell state={props.state} error={props.error} emptyTitle="Review queue is clear" emptyBody={emptyBody}>
-      <Stack>
-        <Section title="Review queue">
-          <Text>
-            {drafts.length} draft{drafts.length === 1 ? '' : 's'} awaiting review. Security review first — a draft
-            cannot be approved until its security review is passed.
-          </Text>
-        </Section>
-        <Tabs>
-          <Button title="All types" onPress={() => setType('all')} />
-          {CONTRIBUTION_TYPES.map((entry) => (
-            <Button key={entry.type} title={entry.label} onPress={() => setType(entry.type)} />
-          ))}
-        </Tabs>
-        <Row>
-          <Button title="All submitters" onPress={() => setKind('all')} />
-          <Button title="First-party" onPress={() => setKind('firstParty')} />
-          <Button title="Third-party" onPress={() => setKind('thirdParty')} />
-        </Row>
-        <List>
-          {drafts.map((draft) => (
-            <DraftRow
-              key={draft.draftId}
-              draft={draft}
-              onPress={() => props.navigate?.(BUILDER_PATHS.reviewDetail(draft.draftId))}
-            />
-          ))}
-        </List>
-      </Stack>
-    </ScreenShell>
+    <Stack>
+      <Section title="Review queue">
+        <Text>
+          Drafts awaiting review, across all contribution types. Security review first — a draft cannot be approved
+          until its security review is passed.
+        </Text>
+        <Search label="Search the queue" records={reviewQueue} />
+        <Filter label="Contribution type" records={reviewQueue} />
+        <Filter label="Submitter kind" records={reviewQueue} />
+        <Filter label="Status" records={reviewQueue} />
+        <Sort label="Sort" records={reviewQueue} />
+        <RecordList records={reviewQueue} action={openReview}>
+          <DraftRow binding={reviewQueue} />
+        </RecordList>
+      </Section>
+    </Stack>
   )
 }

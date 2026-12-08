@@ -1,119 +1,67 @@
 /**
  * Publishers — publishers, namespaces, organisations and install codes (admin).
  *
- * Read the programme's publishers and their namespaces, verify a
- * namespace, see organisations and products, and revoke an install code.
- * Revoking a code stops new redemptions; existing grants keep working.
- * Issuing codes stays in the Builder page / admin flow — this screen
- * lists and revokes, it does not issue.
+ * Four record lists: publishers, organisations, products and install
+ * codes. Verify a namespace and revoke an install code are declared
+ * `function.invoke` actions on their lists. Revoking a code stops new
+ * redemptions; existing grants keep working. Issuing codes stays in
+ * the Builder page / admin flow — this screen lists and revokes, it
+ * does not issue.
+ *
+ * The namespaces are nested inside each publisher record; the bounded
+ * language has no nested-list expression, so the verify action applies
+ * to the publisher row and the host function resolves the unverified
+ * namespace on it.
  */
-import {Button, List, Row, Section, Stack, Text} from '@modula/product-ui'
-import type {AppContext} from '../app/context.js'
-import type {ScreenState} from '../app/screens.js'
-import type {DeveloperProduct, InstallCode, Organisation, Publisher} from '../../src/types.js'
-import {ScreenShell} from '../components/ScreenShell.js'
+import {RecordList, RecordRow, Section, Stack, Text, useRecords} from '@modula/product-ui'
+import {codeRevoke, namespaceVerify} from '../app/compiled-actions'
 
-export type PublishersScreenProps = {
-  context: AppContext
-  publishers?: Publisher[]
-  organisations?: Organisation[]
-  products?: DeveloperProduct[]
-  codes?: InstallCode[]
-  state?: ScreenState | 'ready'
-  error?: string
-  onChanged?: () => void
-}
-
-export function PublishersScreen(props: PublishersScreenProps) {
-  const publishers = props.publishers ?? []
-  const organisations = props.organisations ?? []
-  const products = props.products ?? []
-  const codes = props.codes ?? []
-
-  async function verify(namespace: string): Promise<void> {
-    await props.context.api.verifyNamespace(namespace)
-    props.onChanged?.()
-  }
-
-  async function revoke(codeId: string): Promise<void> {
-    await props.context.api.revokeCode(codeId)
-    props.onChanged?.()
-  }
-
+export function PublishersScreen() {
+  const publishers = useRecords({id: 'publishers', type: 'publisher', limit: 50})
+  const organisations = useRecords({id: 'organisations', type: 'organisation', limit: 50})
+  const products = useRecords({id: 'products', type: 'developer-product', limit: 50})
+  const installCodes = useRecords({id: 'installCodes', type: 'install-code', limit: 50})
   return (
-    <ScreenShell state={props.state} error={props.error} emptyTitle="No publishers" emptyBody="No publishers are registered yet.">
-      <Stack>
-        <Section title="Publishers">
-          <List>
-            {publishers.map((publisher) => (
-              <Row key={publisher.publisherId}>
-                <Text variant="title">{publisher.displayName ?? publisher.publisherId}</Text>
-                <Text variant="subtitle">
-                  {publisher.publisherId}
-                  {publisher.trustLevel ? ` · ${publisher.trustLevel}` : ''}
-                  {publisher.status ? ` · ${publisher.status}` : ''}
-                </Text>
-                {(publisher.namespaces ?? []).map((namespace) => (
-                  <Row key={namespace.namespace}>
-                    <Text>{namespace.namespace}</Text>
-                    <Text variant="subtitle">{namespace.verified ? 'Verified' : 'Unverified'}</Text>
-                    {!namespace.verified && (
-                      <Button title="Verify" onPress={() => void verify(namespace.namespace)} />
-                    )}
-                  </Row>
-                ))}
-              </Row>
-            ))}
-          </List>
-        </Section>
-        {organisations.length > 0 && (
-          <Section title="Organisations">
-            <List>
-              {organisations.map((organisation) => (
-                <Row key={organisation.organisationId}>
-                  <Text>{organisation.displayName ?? organisation.slug ?? organisation.organisationId}</Text>
-                  <Text variant="subtitle">
-                    {organisation.memberCount ?? 0} member{(organisation.memberCount ?? 0) === 1 ? '' : 's'}
-                    {organisation.status ? ` · ${organisation.status}` : ''}
-                  </Text>
-                </Row>
-              ))}
-            </List>
-          </Section>
-        )}
-        {products.length > 0 && (
-          <Section title="Products">
-            <List>
-              {products.map((product) => (
-                <Row key={product.productId}>
-                  <Text>{product.displayName ?? product.productId}</Text>
-                  <Text variant="subtitle">
-                    {product.kind ?? ''}{product.state ? ` · ${product.state}` : ''}
-                  </Text>
-                </Row>
-              ))}
-            </List>
-          </Section>
-        )}
-        {codes.length > 0 && (
-          <Section title="Install codes">
-            <List>
-              {codes.map((code) => (
-                <Row key={code.codeId}>
-                  <Text>{code.codeId}</Text>
-                  <Text variant="subtitle">
-                    {code.status}
-                    {code.uses !== undefined ? ` · ${code.uses} use${code.uses === 1 ? '' : 's'}` : ''}
-                  </Text>
-                  {code.status === 'Active' && (
-                    <Button title="Revoke" onPress={() => void revoke(code.codeId)} />
-                  )}
-                </Row>
-              ))}
-            </List>
-          </Section>
-        )}
-      </Stack>
-    </ScreenShell>
+    <Stack>
+      <Section title="Publishers">
+        <RecordList records={publishers} actions={[namespaceVerify]}>
+          <RecordRow binding={publishers}>
+            <Text variant="title" binding={publishers} valuePath="displayName" />
+            <Text variant="subtitle" binding={publishers} valuePath="publisherId" />
+            <Text variant="subtitle" binding={publishers} valuePath="trustLevel" />
+            <Text variant="subtitle" binding={publishers} valuePath="status" />
+          </RecordRow>
+        </RecordList>
+      </Section>
+      <Section title="Organisations">
+        <RecordList records={organisations}>
+          <RecordRow binding={organisations}>
+            <Text variant="title" binding={organisations} valuePath="displayName" />
+            <Text variant="subtitle" binding={organisations} valuePath="slug" />
+            <Text variant="subtitle" binding={organisations} valuePath="memberCount" />
+            <Text variant="subtitle" binding={organisations} valuePath="status" />
+          </RecordRow>
+        </RecordList>
+      </Section>
+      <Section title="Products">
+        <RecordList records={products}>
+          <RecordRow binding={products}>
+            <Text variant="title" binding={products} valuePath="displayName" />
+            <Text variant="subtitle" binding={products} valuePath="productId" />
+            <Text variant="subtitle" binding={products} valuePath="kind" />
+            <Text variant="subtitle" binding={products} valuePath="state" />
+          </RecordRow>
+        </RecordList>
+      </Section>
+      <Section title="Install codes">
+        <RecordList records={installCodes} actions={[codeRevoke]}>
+          <RecordRow binding={installCodes}>
+            <Text variant="title" binding={installCodes} valuePath="codeId" />
+            <Text variant="subtitle" binding={installCodes} valuePath="status" />
+            <Text variant="subtitle" binding={installCodes} valuePath="uses" />
+          </RecordRow>
+        </RecordList>
+      </Section>
+    </Stack>
   )
 }

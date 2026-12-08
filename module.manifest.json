@@ -114,6 +114,18 @@
         "title": "Builder"
       },
       {
+        "id": "digital.modula.builder.route.builder",
+        "path": "/module/digital.modula.builder/builder",
+        "routeKind": "module",
+        "title": "Build"
+      },
+      {
+        "id": "digital.modula.builder.route.packages",
+        "path": "/module/digital.modula.builder/packages",
+        "routeKind": "module",
+        "title": "Packages"
+      },
+      {
         "id": "digital.modula.builder.route.reviews",
         "path": "/module/digital.modula.builder/reviews",
         "routeKind": "module",
@@ -242,12 +254,17 @@
       "founder-alpha"
     ],
     "settingsDefaults": {
+      "displayDensity": "comfortable",
       "myDraftIds": [],
       "myDraftMeta": {},
       "reviewQueuePageSize": 20,
+      "reviewQueueSort": "oldest",
+      "reviewQueueStatusFilter": "all",
+      "reviewQueueSubmitterKindFilter": "all",
       "reviewQueueTypeFilter": "all",
       "showAllEnrolmentStates": false,
-      "submissionsPageSize": 20
+      "submissionsPageSize": 20,
+      "submissionsSort": "newest"
     },
     "standard": {
       "dataSchemaVersion": "1.0.0",
@@ -258,7 +275,7 @@
     }
   },
   "integrity": {
-    "manifestSha256": "17c6d625dccddd6aae0d57010ef7bf345d95176d57c69d9449673fa34c59a808"
+    "manifestSha256": "9ca2524463094ebb0c04ca759dabaa5175a5cf96b00afb3bb5f9d8aba97f44f1"
   },
   "license": {
     "evidenceIds": [

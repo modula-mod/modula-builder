@@ -2,50 +2,27 @@
  * Releases — release jobs, read-only.
  *
  * The publisher console owns release jobs; this screen shows their
- * status and nothing else. Sign, publish, cancel and resume stay in the
- * publisher console — the module never holds a signing key and never
- * submits a publish on its own.
+ * status and nothing else, as a record list over `release-job`. Sign,
+ * publish, cancel and resume stay in the publisher console — the
+ * module never holds a signing key and never submits a publish on its
+ * own.
  */
-import {List, Row, Section, Stack, Text} from '@modula/product-ui'
-import type {AppContext} from '../app/context.js'
-import type {ScreenState} from '../app/screens.js'
-import type {ReleaseJob} from '../../src/types.js'
-import {ScreenShell} from '../components/ScreenShell.js'
+import {RecordList, RecordRow, Section, Stack, Text, useRecords} from '@modula/product-ui'
 
-export type ReleasesScreenProps = {
-  context: AppContext
-  moduleId: string
-  jobs?: ReleaseJob[]
-  state?: ScreenState | 'ready'
-  error?: string
-}
-
-export function ReleasesScreen(props: ReleasesScreenProps) {
-  const jobs = props.jobs ?? []
-
+export function ReleasesScreen() {
+  const releaseJobs = useRecords({id: 'releaseJobs', type: 'release-job', limit: 50})
   return (
-    <ScreenShell
-      state={props.state}
-      error={props.error}
-      emptyTitle="No release jobs"
-      emptyBody={`No release jobs for ${props.moduleId} yet.`}
-    >
-      <Stack>
-        <Section title="Releases">
-          <Text>Release jobs for {props.moduleId}, read-only. Sign, publish, cancel and resume stay in the publisher console.</Text>
-          <List>
-            {jobs.map((job) => (
-              <Row key={job.jobId}>
-                <Text variant="title">{job.jobId}</Text>
-                <Text variant="subtitle">
-                  {job.status ?? 'Unknown status'}
-                  {job.createdAt ? ` · ${job.createdAt}` : ''}
-                </Text>
-              </Row>
-            ))}
-          </List>
-        </Section>
-      </Stack>
-    </ScreenShell>
+    <Stack>
+      <Section title="Releases">
+        <Text>Release jobs for digital.modula.builder, read-only. Sign, publish, cancel and resume stay in the publisher console.</Text>
+        <RecordList records={releaseJobs}>
+          <RecordRow binding={releaseJobs}>
+            <Text variant="title" binding={releaseJobs} valuePath="jobId" />
+            <Text variant="subtitle" binding={releaseJobs} valuePath="status" />
+            <Text variant="subtitle" binding={releaseJobs} valuePath="createdAt" />
+          </RecordRow>
+        </RecordList>
+      </Section>
+    </Stack>
   )
 }

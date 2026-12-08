@@ -159,6 +159,15 @@ export type ForgeReview = {
   decidedAt?: string
 }
 
+/** One declared permission: what the package asks for, and why it needs
+ *  it. Every permission a contribution declares must carry a reason —
+ *  the security checklist item `permissions-match` is answered against
+ *  this list (see `PermissionsSection`). */
+export type DraftPermission = {
+  permission: string
+  reason: string
+}
+
 export type ForgeDraft = {
   draftId: string
   moduleId: string
@@ -183,6 +192,15 @@ export type ForgeDraft = {
   submitterKind?: SubmitterKind | undefined
   /** The security / malicious-code review attestation, once done. */
   securityReview?: SecurityReview | undefined
+  /** The permissions the draft declares, each with its reason. Present
+   *  on drafts the module created (recorded locally and sent in the
+   *  create body); absent on older server drafts, which the review UI
+   *  reports as "not returned by the server". */
+  permissions?: DraftPermission[] | undefined
+  /** Fork attribution: this draft was forked from another contribution.
+   *  Recorded locally; the fork is a new draft with its own id, clearly
+   *  attributed to the original. */
+  forkedFrom?: {contributionType: ContributionType; contributionId: string; name?: string} | undefined
 }
 
 /** What the NewSubmission form collects. The API client maps
@@ -195,7 +213,7 @@ export type ForgeDraftCreateBody = {
   version: string
   name: string
   description: string
-  permissions: {permission: string; reason: string}[]
+  permissions: DraftPermission[]
   collections?: {id: string; title: string}[]
   functions?: {
     id: string
@@ -295,6 +313,16 @@ export type BuilderSettings = {
   showAllEnrolmentStates: boolean
   /** Review queue filter: one contribution type, or 'all'. */
   reviewQueueTypeFilter: ContributionType | 'all'
+  /** Review queue filter: one draft status, or 'all'. */
+  reviewQueueStatusFilter: ForgeDraftStatus | 'all'
+  /** Review queue filter: one submitter kind, or 'all'. */
+  reviewQueueSubmitterKindFilter: SubmitterKind | 'all'
+  /** Review queue sort order. */
+  reviewQueueSort: 'oldest' | 'newest'
+  /** Display density for lists. */
+  displayDensity: 'comfortable' | 'compact'
+  /** Submissions sort order. */
+  submissionsSort: 'oldest' | 'newest'
   /** Forge draft IDs this module created, newest first. Resolved one by
    *  one through GET /v1/forge/drafts/:id — there is no list endpoint yet. */
   myDraftIds: string[]
@@ -302,5 +330,130 @@ export type BuilderSettings = {
    *  type and id, keyed by draftId. Recorded locally because the server
    *  does not accept contributionType yet; once it does, this becomes a
    *  cache of what the server returns. */
-  myDraftMeta: Record<string, {contributionType: ContributionType; contributionId: string; submitterKind?: SubmitterKind | undefined}>
+  myDraftMeta: Record<
+    string,
+    {
+      contributionType: ContributionType
+      contributionId: string
+      submitterKind?: SubmitterKind | undefined
+      /** The permissions the draft declares, as sent in the create body. */
+      permissions?: DraftPermission[] | undefined
+      /** Fork attribution, when this draft was forked from another contribution. */
+      forkedFrom?: {contributionType: ContributionType; contributionId: string; name?: string} | undefined
+    }
+  >
+}
+
+/** The installation defaults for BuilderSettings. The settings schema
+ *  and the manifest's settingsDefaults carry the same values. */
+export const DEFAULT_BUILDER_SETTINGS: BuilderSettings = {
+  reviewQueuePageSize: 20,
+  submissionsPageSize: 20,
+  showAllEnrolmentStates: false,
+  reviewQueueTypeFilter: 'all',
+  reviewQueueStatusFilter: 'all',
+  reviewQueueSubmitterKindFilter: 'all',
+  reviewQueueSort: 'oldest',
+  displayDensity: 'comfortable',
+  submissionsSort: 'newest',
+  myDraftIds: [],
+  myDraftMeta: {},
+}
+
+/* ------------------------------------------------------------------ *
+ * The builder — the visual builder capability (Builder 1.1).
+ *
+ * A BuilderProject is the working copy of a contribution being composed
+ * in the visual builder: a contribution type, an identity (id, version,
+ * name), and an ordered list of blocks on the canvas. The project is
+ * local until it is submitted as a Forge draft (see
+ * `frontend/lib/builder.ts` `projectToDraftBody`); the packaging of
+ * blocks into a real package is a server follow-up (the Forge packaging
+ * template for builder projects does not exist yet).
+ *
+ * The AI chat generates a plan (AiBuildPlan) — a summary and the blocks
+ * it proposes — which the builder appends to the canvas for refinement
+ * by chat or visually. The provider behind the chat is pluggable (see
+ * `frontend/lib/ai-provider.ts`); the model wiring is a separate
+ * decision, so no provider is hard-coded here.
+ * ------------------------------------------------------------------ */
+
+/** The block kinds the canvas can hold. A kind is available for some
+ *  contribution types and not others (see BLOCK_KINDS in
+ *  `frontend/lib/builder.ts`). */
+export type BuilderBlockKind =
+  | 'heading'
+  | 'text'
+  | 'button'
+  | 'image'
+  | 'list'
+  | 'card'
+  | 'form'
+  | 'stats'
+  | 'chat'
+  | 'game-canvas'
+  | 'leaderboard'
+
+/** One block on the canvas. `props` are the block's editable properties
+ *  (text, label, items) — plain strings, so the block renders the same
+ *  on web, Android and iOS through the product-ui vocabulary. */
+export type BuilderBlock = {
+  id: string
+  kind: BuilderBlockKind
+  label: string
+  props: Record<string, string>
+}
+
+/** A builder project — the working copy of a contribution. */
+export type BuilderProject = {
+  projectId: string
+  contributionType: ContributionType
+  name: string
+  contributionId: string
+  version: string
+  description: string
+  blocks: BuilderBlock[]
+  /** Fork attribution, when this project was forked from another contribution. */
+  forkedFrom?: {contributionType: ContributionType; contributionId: string; name?: string} | undefined
+  createdAt: string
+  updatedAt: string
+}
+
+/** One message in the AI chat. */
+export type AiChatMessage = {
+  id: string
+  role: 'user' | 'assistant'
+  text: string
+  createdAt: string
+}
+
+/** What the AI generates: a summary in plain words and the blocks it
+ *  proposes. The builder appends the blocks to the canvas; the user
+ *  refines them by chat or visually. */
+export type AiBuildPlan = {
+  summary: string
+  blocks: BuilderBlock[]
+}
+
+/** One ready-made component in a package — a template for a block,
+ *  with the defaults it ships with. */
+export type BuilderBlockTemplate = {
+  templateId: string
+  kind: BuilderBlockKind
+  label: string
+  description: string
+  defaultProps: Record<string, string>
+}
+
+/** A curated package of ready-made components and blocks, for the
+ *  builder library. A builder browses packages, picks a component,
+ *  and drops it into their build. Packages are bundled with the
+ *  module (first-party, curated) — there is no third-party package
+ *  submission in v1. */
+export type BuilderPackage = {
+  packageId: string
+  name: string
+  description: string
+  contributionTypes: ContributionType[]
+  templates: BuilderBlockTemplate[]
 }

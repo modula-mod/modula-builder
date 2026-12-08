@@ -1,19 +1,14 @@
 /**
- * StatusPill — a draft's Forge status as a labelled pill.
+ * StatusPill — a draft's Forge status as a badge.
+ *
+ * The bounded language has no `variant="pill"` on `Text` (only
+ * title / subtitle / body / caption), so the pill is a `Badge` whose
+ * text the host resolves from the row record's `status` field. The
+ * label mapping the runtime screen had (in_review → "In review") is
+ * gone with it — the host renders the raw status value.
  */
-import {Text} from '@modula/product-ui'
-import type {ForgeDraftStatus} from '../../src/types.js'
+import {Badge, type BindingRef} from '@modula/product-ui'
 
-const LABELS: Record<ForgeDraftStatus, string> = {
-  draft: 'Draft',
-  generated: 'Generated',
-  validated: 'Validated',
-  in_review: 'In review',
-  approved: 'Approved',
-  published: 'Published',
-  rejected: 'Rejected',
-}
-
-export function StatusPill(props: {status: ForgeDraftStatus}) {
-  return <Text variant="pill">{LABELS[props.status]}</Text>
+export function StatusPill({binding}: {binding: BindingRef}) {
+  return <Badge binding={binding} valuePath="status" />
 }

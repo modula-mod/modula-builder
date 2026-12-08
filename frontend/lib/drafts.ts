@@ -16,9 +16,11 @@ import type {BuilderApi} from './api.js'
 import type {
   BuilderSettings,
   ContributionType,
+  DraftPermission,
   ForgeDraft,
   SubmitterKind,
 } from '../../src/types.js'
+import {DEFAULT_BUILDER_SETTINGS} from '../../src/types.js'
 
 export type DraftRecord = {
   draftId: string
@@ -26,14 +28,15 @@ export type DraftRecord = {
   contributionId: string
   submitterKind?: SubmitterKind
   createdAt?: string
+  /** The permissions the draft declares, as sent in the create body. */
+  permissions?: DraftPermission[]
+  /** Fork attribution, when this draft was forked from another contribution. */
+  forkedFrom?: {contributionType: ContributionType; contributionId: string; name?: string}
 }
 
 function emptySettings(): BuilderSettings {
   return {
-    reviewQueuePageSize: 20,
-    submissionsPageSize: 20,
-    showAllEnrolmentStates: false,
-    reviewQueueTypeFilter: 'all',
+    ...DEFAULT_BUILDER_SETTINGS,
     myDraftIds: [],
     myDraftMeta: {},
   }
@@ -59,6 +62,8 @@ export class DraftStore {
       contributionType: record.contributionType,
       contributionId: record.contributionId,
       submitterKind: record.submitterKind,
+      permissions: record.permissions,
+      forkedFrom: record.forkedFrom,
     }
     this.settings = {
       ...this.settings,
@@ -115,6 +120,8 @@ export class DraftStore {
       contributionType: draft.contributionType ?? local?.contributionType,
       contributionId: draft.contributionId ?? local?.contributionId ?? draft.moduleId,
       submitterKind: draft.submitterKind ?? local?.submitterKind,
+      permissions: draft.permissions ?? local?.permissions,
+      forkedFrom: draft.forkedFrom ?? local?.forkedFrom,
     }
   }
 }
