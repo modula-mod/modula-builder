@@ -43,6 +43,24 @@ function sha256Hex(text) {
   return createHash('sha256').update(text, 'utf8').digest('hex')
 }
 
+// MPS canonical product-manifest self-hash: keys sorted recursively,
+// pretty-printed, trailing newline, with the self-referential
+// provenance field blanked (mirrors @modula/product-frontend).
+function canonicalProductBytes(value) {
+  if (Array.isArray(value)) return value.map(canonicalProductBytes)
+  if (!value || typeof value !== 'object') return value
+  return Object.fromEntries(
+    Object.entries(value)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, child]) => [key, canonicalProductBytes(child)]),
+  )
+}
+function productManifestSha256(productManifest) {
+  const blanked = structuredClone(productManifest)
+  blanked.release = {...blanked.release, provenance: {...blanked.release.provenance, manifestSha256: ''}}
+  return sha256Hex(`${JSON.stringify(canonicalProductBytes(blanked), null, 2)}\n`)
+}
+
 // 1. The manifest validates.
 let manifestOk = true
 try {
@@ -67,14 +85,20 @@ check('frontend artifact exists', existsSync(frontendPath))
 if (existsSync(frontendPath)) {
   const frontendText = readFileSync(frontendPath, 'utf8')
   const frontend = JSON.parse(frontendText)
-  check('frontend artifact moduleId + version match the manifest', frontend.moduleId === manifest.moduleId && frontend.version === manifest.version)
+  check('frontend artifact productId + releaseVersion match the manifest', frontend.productId === manifest.moduleId && frontend.releaseVersion === manifest.version)
+  check(
+    'product manifest binds the frontend artifact (path, mediaType, sha256)',
+    product.frontend?.artifact?.path === 'frontend/frontend.manifest.json' &&
+      product.frontend?.artifact?.mediaType === 'application/vnd.modula.frontend+json' &&
+      product.frontend?.artifact?.sha256 === sha256Hex(frontendText),
+  )
   check(
     'product provenance.frontendSha256 matches the frontend artifact',
     product.release.provenance.frontendSha256 === sha256Hex(frontendText),
   )
   check(
-    'product provenance.manifestSha256 matches the manifest checksum',
-    product.release.provenance.manifestSha256 === manifest.integrity.manifestSha256,
+    'product provenance.manifestSha256 matches the MPS canonical product-manifest self-hash',
+    product.release.provenance.manifestSha256 === productManifestSha256(product),
   )
 }
 

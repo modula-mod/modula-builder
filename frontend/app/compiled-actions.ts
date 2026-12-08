@@ -23,19 +23,19 @@
 import {action} from '@modula/product-ui'
 
 /** Navigation — one `route.open` per compiled top-level section. */
-export const openPackages = action({id: 'openPackages', family: 'route.open', label: 'Open packages', route: '/module/digital.modula.builder/packages'})
-export const openReviews = action({id: 'openReviews', family: 'route.open', label: 'Open review queue', route: '/module/digital.modula.builder/reviews'})
-export const openSubmissions = action({id: 'openSubmissions', family: 'route.open', label: 'Open submissions', route: '/module/digital.modula.builder/submissions'})
-export const openNewSubmission = action({id: 'openNewSubmission', family: 'route.open', label: 'New submission', route: '/module/digital.modula.builder/submissions/new'})
-export const openEnrolment = action({id: 'openEnrolment', family: 'route.open', label: 'Open enrolment', route: '/module/digital.modula.builder/enrolment'})
-export const openPublishers = action({id: 'openPublishers', family: 'route.open', label: 'Open publishers', route: '/module/digital.modula.builder/publishers'})
-export const openReleases = action({id: 'openReleases', family: 'route.open', label: 'Open releases', route: '/module/digital.modula.builder/releases'})
-export const openResources = action({id: 'openResources', family: 'route.open', label: 'Open resources', route: '/module/digital.modula.builder/resources'})
-export const openSettings = action({id: 'openSettings', family: 'route.open', label: 'Open settings', route: '/module/digital.modula.builder/settings'})
+export const openPackages = action({id: 'openPackages', family: 'route.open', label: 'Open packages', route: '/packages'})
+export const openReviews = action({id: 'openReviews', family: 'route.open', label: 'Open review queue', route: '/reviews'})
+export const openSubmissions = action({id: 'openSubmissions', family: 'route.open', label: 'Open submissions', route: '/submissions'})
+export const openNewSubmission = action({id: 'openNewSubmission', family: 'route.open', label: 'New submission', route: '/submissions/new'})
+export const openEnrolment = action({id: 'openEnrolment', family: 'route.open', label: 'Open enrolment', route: '/enrolment'})
+export const openPublishers = action({id: 'openPublishers', family: 'route.open', label: 'Open publishers', route: '/publishers'})
+export const openReleases = action({id: 'openReleases', family: 'route.open', label: 'Open releases', route: '/releases'})
+export const openResources = action({id: 'openResources', family: 'route.open', label: 'Open resources', route: '/resources'})
+export const openSettings = action({id: 'openSettings', family: 'route.open', label: 'Open settings', route: '/settings'})
 
 /** Row tap — open the draft's detail sheet for the row's record. */
-export const openReview = action({id: 'openReview', family: 'route.open', label: 'Open review', route: '/module/digital.modula.builder/reviews/:draftId', recordParam: 'draftId'})
-export const openSubmission = action({id: 'openSubmission', family: 'route.open', label: 'Open submission', route: '/module/digital.modula.builder/submissions/:draftId', recordParam: 'draftId'})
+export const openReview = action({id: 'openReview', family: 'route.open', label: 'Open review', route: '/reviews/:draftId', recordParam: 'draftId'})
+export const openSubmission = action({id: 'openSubmission', family: 'route.open', label: 'Open submission', route: '/submissions/:draftId', recordParam: 'draftId'})
 
 /** The nine manifest functions, as `function.invoke` actions. */
 export const reviewApprove = action({id: 'digital.modula.builder.function.review.approve', family: 'function.invoke', label: 'Approve review (security review required)', functionId: 'review-approve', inputBinding: 'securityReview', recordIdBinding: 'draft', confirm: true})

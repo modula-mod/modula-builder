@@ -13,11 +13,15 @@
  *   language only),
  * - every route's screen exists in the screen registry, every compiled
  *   screen has a view in the compiled artifact
- *   (`frontend/compiled-frontend.json`), the builder canvas and AI chat
+ *   (`frontend/frontend.manifest.json`, the MPS artifact at the MPS
+ *   default path), the builder canvas and AI chat
  *   deliberately have NO view there, the entry screen exists, and every
  *   screen is reachable from a route,
- * - the emitted `frontend/frontend.manifest.json` matches the registries
- *   (moduleId, version, routes, screens, actions).
+ * - the emitted Builder registry summary
+ *   (`frontend/builder-frontend.summary.json`) matches the registries
+ *   (moduleId, version, routes, screens, actions), and the MPS artifact
+ *   carries the full MPS identity (productId, releaseVersion, mode,
+ *   schema versions) from `modula.product.json`.
  *
  * Usage: `node scripts/verify-frontend-architecture.mjs`
  * (after `tsc -p tsconfig.json`, `node scripts/compile-frontend.mjs` and
@@ -58,7 +62,7 @@ check(
 check(
   'entrypoint has no runtime host wiring',
   !/createBuilderFrontend/.test(entrypoint) && !/from\s+['"]\.\/app\/context['"]/.test(entrypoint) && !/from\s+['"]\.\/lib\/api['"]/.test(entrypoint),
-  'the host loads frontend/compiled-frontend.json; the session lives in frontend/app/context.ts',
+  'the host loads frontend/frontend.manifest.json; the session lives in frontend/app/context.ts',
 )
 
 // File size guard.
@@ -101,7 +105,7 @@ for (const screen of BUILDER_SCREENS) {
 
 // The compiled artifact: every compiled screen has a view, the two
 // pending-capability screens deliberately have none.
-const compiled = JSON.parse(readFileSync(join(ROOT, 'frontend/compiled-frontend.json'), 'utf8'))
+const compiled = JSON.parse(readFileSync(join(ROOT, 'frontend/frontend.manifest.json'), 'utf8'))
 const compiledViewIds = new Set(compiled.views.map((view) => view.id))
 const compiledRouteIds = new Set(compiled.routes.map((route) => route.viewId))
 for (const screen of BUILDER_SCREENS.filter((entry) => entry.compiled)) {
@@ -115,27 +119,44 @@ for (const screen of BUILDER_SCREENS.filter((entry) => !entry.compiled)) {
 check('compiled artifact has 12 views', compiled.views.length === 12, `${compiled.views.length} views`)
 check('compiled artifact has 12 routes', compiled.routes.length === 12, `${compiled.routes.length} routes`)
 
-// The emitted frontend manifest matches the registries.
-const frontendManifest = JSON.parse(readFileSync(join(ROOT, 'frontend/frontend.manifest.json'), 'utf8'))
-const manifest = JSON.parse(readFileSync(join(ROOT, 'module.manifest.json'), 'utf8'))
-check('frontend manifest moduleId + version match the manifest', frontendManifest.moduleId === manifest.moduleId && frontendManifest.version === manifest.version)
+// The MPS artifact carries the full MPS identity from the product manifest.
+const product = JSON.parse(readFileSync(join(ROOT, 'modula.product.json'), 'utf8'))
 check(
-  'frontend manifest routes match the registry',
+  'MPS artifact identity matches the product manifest',
+  compiled.productId === product.identity.id && compiled.releaseVersion === product.identity.version &&
+    compiled.mode === product.frontend?.mode && compiled.schema === 'modula.frontend.1.0' &&
+    compiled.frontendSchemaVersion === '1.0.0' && compiled.mpsVersion === product.productStandard &&
+    typeof compiled.$schema === 'string',
+)
+check(
+  'product manifest binds the MPS artifact (path, mediaType, sha256, entryView)',
+  product.frontend?.artifact?.path === 'frontend/frontend.manifest.json' &&
+    product.frontend?.artifact?.mediaType === 'application/vnd.modula.frontend+json' &&
+    product.frontend?.artifact?.entryView === compiled.entry &&
+    /^[a-f0-9]{64}$/.test(product.frontend?.artifact?.sha256 ?? ''),
+)
+check(
+  'MPS artifact settings use the real shape ({viewId})',
+  compiled.settings?.viewId === 'settings',
+)
+check(
+  'MPS artifact platforms are ios | android | web only',
+  JSON.stringify(compiled.platformRequirements?.platforms) === JSON.stringify(['ios', 'android', 'web']),
+)
+
+// The emitted Builder registry summary matches the registries.
+const frontendManifest = JSON.parse(readFileSync(join(ROOT, 'frontend/builder-frontend.summary.json'), 'utf8'))
+const manifest = JSON.parse(readFileSync(join(ROOT, 'module.manifest.json'), 'utf8'))
+check('frontend summary moduleId + version match the manifest', frontendManifest.moduleId === manifest.moduleId && frontendManifest.version === manifest.version)
+check(
+  'frontend summary routes match the registry',
   frontendManifest.routes.length === BUILDER_ROUTES.length &&
     frontendManifest.routes.every((route, index) => route.screenId === BUILDER_ROUTES[index].viewId && route.path === BUILDER_ROUTES[index].path),
 )
 check(
-  'frontend manifest screens match the registry',
+  'frontend summary screens match the registry',
   frontendManifest.screens.length === BUILDER_SCREENS.length &&
     frontendManifest.screens.every((screen, index) => screen.id === BUILDER_SCREENS[index].id),
-)
-check(
-  'frontend manifest settings use the real shape ({viewId})',
-  frontendManifest.settings?.viewId === 'settings',
-)
-check(
-  'frontend manifest platforms are ios | android | web only',
-  JSON.stringify(frontendManifest.platformRequirements?.platforms) === JSON.stringify(['ios', 'android', 'web']),
 )
 
 const failures = results.filter((result) => !result.ok)

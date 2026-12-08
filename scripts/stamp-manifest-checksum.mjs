@@ -11,8 +11,9 @@
  *   `module.manifest.json` and in `modula.module.json`,
  * - fills `presentation.icon.sha256` in `modula.product.json` from
  *   `assets/icon.svg`,
- * - fills `release.provenance.manifestSha256` (the canonical manifest's
- *   checksum) and `release.provenance.frontendSha256` (the sha256 of
+ * - fills `release.provenance.manifestSha256` (the MPS canonical
+ *   self-hash of `modula.product.json` — see below) and
+ *   `release.provenance.frontendSha256` (the sha256 of
  *   `frontend/frontend.manifest.json`) in `modula.product.json`.
  *
  * The source commits stay the unbound placeholder (40 zeros) until the
@@ -77,12 +78,34 @@ const frontendSha = sha256Hex(frontendManifest)
 const icon = readFileSync(join(ROOT, 'assets/icon.svg'))
 const iconSha = createHash('sha256').update(icon).digest('hex')
 
+// The product manifest's provenance hash is the MPS canonical self-hash
+// (the same value the shared MPS frontend compiler stamps in
+// `compile-frontend.mjs`): sha256 over the canonical product manifest —
+// keys sorted recursively, pretty-printed, trailing newline — with
+// `release.provenance.manifestSha256` itself blanked. It is NOT the
+// module manifest checksum above; the two manifests hash separately.
+function canonicalProductBytes(value) {
+  if (Array.isArray(value)) return value.map(canonicalProductBytes)
+  if (!value || typeof value !== 'object') return value
+  return Object.fromEntries(
+    Object.entries(value)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, child]) => [key, canonicalProductBytes(child)]),
+  )
+}
+function productManifestSha256(productManifest) {
+  const blanked = structuredClone(productManifest)
+  blanked.release = {...blanked.release, provenance: {...blanked.release.provenance, manifestSha256: ''}}
+  return sha256Hex(`${JSON.stringify(canonicalProductBytes(blanked), null, 2)}\n`)
+}
+
 const product = loadJson('modula.product.json')
 product.presentation.icon.sha256 = iconSha
-product.release.provenance.manifestSha256 = manifestSha
 product.release.provenance.frontendSha256 = frontendSha
+const productSha = productManifestSha256(product)
+product.release.provenance.manifestSha256 = productSha
 saveJson('modula.product.json', product)
 console.log(`modula.product.json icon sha256: ${iconSha}`)
-console.log(`modula.product.json provenance.manifestSha256: ${manifestSha}`)
+console.log(`modula.product.json provenance.manifestSha256: ${productSha}`)
 console.log(`modula.product.json provenance.frontendSha256: ${frontendSha}`)
 console.log('Source commits left as the unbound placeholder (40 zeros) — filled at packaging.')

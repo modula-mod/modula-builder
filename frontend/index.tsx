@@ -6,8 +6,8 @@
  * here (`defineFrontend`, `screen`, `route`, `action`, the components,
  * the hooks) throws if executed. The host never imports this file at
  * runtime — it loads the compiled artifact
- * (`frontend/compiled-frontend.json`, emitted by
- * `scripts/compile-frontend.mjs` during `npm run build`), and the
+ * (`frontend/frontend.manifest.json`, the MPS default artifact path,
+ * emitted by `scripts/compile-frontend.mjs` during `npm run build`), and the
  * host-side session (API origin + bearer token provider) is built by
  * `createAppContext` in `frontend/app/context.ts`.
  *
@@ -25,8 +25,15 @@
  * Route paths are literal strings: the compiler evaluates only static
  * values, and the path helpers in `frontend/lib/routes.ts` build
  * paths with template substitution, which the compiler cannot
- * evaluate. `tests/compiled-frontend.test.ts` asserts the compiled
- * routes match the registry paths one for one.
+ * evaluate.
+ *
+ * MPS artifact routes are product-local: the host mounts the module at
+ * `/module/digital.modula.builder` and passes the remaining path to
+ * the module, so the compiled routes are the registry paths with the
+ * mount prefix removed (the home route is `/`). The registry in
+ * `frontend/app/routes.ts` keeps the full host paths for runtime use;
+ * `tests/compiled-frontend.test.ts` asserts the compiled routes are
+ * exactly the registry paths with the prefix stripped, one for one.
  */
 import {defineFrontend, EmptyState, ErrorState, LoadingState, route, screen} from '@modula/product-ui'
 import {
@@ -71,18 +78,18 @@ export default defineFrontend({
   entry: 'home',
   hostRuntime: {versionRange: '>=1.0.0 <2.0.0'},
   routes: [
-    route('/module/digital.modula.builder', 'home'),
-    route('/module/digital.modula.builder/packages', 'packages'),
-    route('/module/digital.modula.builder/reviews', 'reviews'),
-    route('/module/digital.modula.builder/reviews/:draftId', 'review-detail', {presentation: 'sheet'}),
-    route('/module/digital.modula.builder/submissions', 'submissions'),
-    route('/module/digital.modula.builder/submissions/new', 'new-submission', {presentation: 'sheet'}),
-    route('/module/digital.modula.builder/submissions/:draftId', 'submission-detail', {presentation: 'sheet'}),
-    route('/module/digital.modula.builder/enrolment', 'enrolment'),
-    route('/module/digital.modula.builder/publishers', 'publishers'),
-    route('/module/digital.modula.builder/releases', 'releases'),
-    route('/module/digital.modula.builder/resources', 'resources'),
-    route('/module/digital.modula.builder/settings', 'settings'),
+    route('/', 'home'),
+    route('/packages', 'packages'),
+    route('/reviews', 'reviews'),
+    route('/reviews/:draftId', 'review-detail', {presentation: 'sheet'}),
+    route('/submissions', 'submissions'),
+    route('/submissions/new', 'new-submission', {presentation: 'sheet'}),
+    route('/submissions/:draftId', 'submission-detail', {presentation: 'sheet'}),
+    route('/enrolment', 'enrolment'),
+    route('/publishers', 'publishers'),
+    route('/releases', 'releases'),
+    route('/resources', 'resources'),
+    route('/settings', 'settings'),
   ],
   screens: [
     screen('home', 'dashboard', 'Builder', HomeScreen, {
