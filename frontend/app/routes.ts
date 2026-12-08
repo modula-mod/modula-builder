@@ -6,9 +6,11 @@
  * a compiler-only helper and throws at runtime, so the registry stays
  * plain data for the tests and the manifest builder. The compiled
  * frontend (`frontend/index.tsx`) declares the same routes with
- * `route(...)`; `tests/compiled-frontend.test.ts` asserts the two agree
- * (same paths, same viewIds, same presentations) for the 12 compiled
- * screens. The builder and builder-chat routes are declared here but
+ * `route(...)` with product-local paths (the MPS artifact form: the
+ * registry paths with the `/module/digital.modula.builder` mount
+ * prefix stripped, home is `/`); `tests/compiled-frontend.test.ts`
+ * asserts the two agree (same local paths, same viewIds, same
+ * presentations) for the 12 compiled screens. The builder and builder-chat routes are declared here but
  * have no compiled screen yet — their screens are pending the
  * `ui.canvas@1` / `ai.generate@1` host-capability decisions (see
  * `frontend/screens/BuilderScreen.tsx` and

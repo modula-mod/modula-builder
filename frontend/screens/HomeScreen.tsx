@@ -5,8 +5,10 @@
  * review, record-backed) and the programme sections. Data comes from
  * record bindings — the screen takes no props and the host owns
  * fetching: the queue preview is a `useRecords` binding over Forge
- * drafts, and every section is a `ListRow` with a declared
- * `route.open` action.
+ * drafts, and every section is a `Row` with a declared
+ * `route.open` action. (Static rows are `Stack` / `Row`, not
+ * `List` / `ListRow`: the MPS frontend gate's component vocabulary
+ * has no `list` / `listRow` artifact types.)
  *
  * What the bounded language took away: the membership line and the
  * per-type counts were computed from host-injected props (the
@@ -15,7 +17,7 @@
  * screen instead. The "needs attention" section depended on those
  * counts and is gone with them.
  */
-import {Button, List, ListRow, RecordList, Section, Stack, Text, useRecords} from '@modula/product-ui'
+import {Button, RecordList, Row, Section, Stack, Text, useRecords} from '@modula/product-ui'
 import {openEnrolment, openPackages, openPublishers, openReleases, openResources, openReview, openReviews, openSettings, openSubmissions} from '../app/compiled-actions'
 import {DraftRow} from '../components/DraftRow'
 
@@ -35,40 +37,40 @@ export function HomeScreen() {
         <Button label="Open review queue" action={openReviews} />
       </Section>
       <Section title="Programme">
-        <List>
-          <ListRow action={openPackages}>
+        <Stack>
+          <Row action={openPackages}>
             <Text variant="title">Packages</Text>
             <Text variant="subtitle">The builder library: curated packages of ready-made components and blocks.</Text>
-          </ListRow>
-          <ListRow action={openReviews}>
+          </Row>
+          <Row action={openReviews}>
             <Text variant="title">Review queue</Text>
             <Text variant="subtitle">Forge drafts awaiting review.</Text>
-          </ListRow>
-          <ListRow action={openSubmissions}>
+          </Row>
+          <Row action={openSubmissions}>
             <Text variant="title">Submissions</Text>
             <Text variant="subtitle">My Forge drafts, by contribution type.</Text>
-          </ListRow>
-          <ListRow action={openEnrolment}>
+          </Row>
+          <Row action={openEnrolment}>
             <Text variant="title">Enrolment</Text>
             <Text variant="subtitle">Programme membership, read-only. Enrolment is closed to third parties.</Text>
-          </ListRow>
-          <ListRow action={openPublishers}>
+          </Row>
+          <Row action={openPublishers}>
             <Text variant="title">Publishers</Text>
             <Text variant="subtitle">Publishers, namespaces and organisations.</Text>
-          </ListRow>
-          <ListRow action={openReleases}>
+          </Row>
+          <Row action={openReleases}>
             <Text variant="title">Releases</Text>
             <Text variant="subtitle">Release jobs, read-only.</Text>
-          </ListRow>
-          <ListRow action={openResources}>
+          </Row>
+          <Row action={openResources}>
             <Text variant="title">Resources</Text>
             <Text variant="subtitle">The programme handbook, bundled with the module.</Text>
-          </ListRow>
-          <ListRow action={openSettings}>
+          </Row>
+          <Row action={openSettings}>
             <Text variant="title">Settings</Text>
             <Text variant="subtitle">Builder settings.</Text>
-          </ListRow>
-        </List>
+          </Row>
+        </Stack>
       </Section>
     </Stack>
   )

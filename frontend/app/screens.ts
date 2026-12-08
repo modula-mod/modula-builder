@@ -22,7 +22,7 @@
  * `ui.canvas@1` host capability) and the AI chat (`builder-chat`,
  * needs `ai.generate@1` plus a provider decision). They are declared
  * in the registry and the manifest, but have no compiled view in
- * `frontend/compiled-frontend.json`.
+ * `frontend/frontend.manifest.json`.
  */
 import {BUILDER_PATHS} from '../lib/routes.js'
 

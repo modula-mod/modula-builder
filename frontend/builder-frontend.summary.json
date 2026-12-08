@@ -1,0 +1,433 @@
+{
+  "moduleId": "digital.modula.builder",
+  "version": "1.0.0",
+  "entry": "home",
+  "generator": "@modula/builder build-frontend-manifest",
+  "routes": [
+    {
+      "path": "/module/digital.modula.builder",
+      "screenId": "home",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/builder",
+      "screenId": "builder",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/builder/chat",
+      "screenId": "builder-chat",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/packages",
+      "screenId": "packages",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/reviews",
+      "screenId": "reviews",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/reviews/:draftId",
+      "screenId": "review-detail",
+      "presentation": "sheet"
+    },
+    {
+      "path": "/module/digital.modula.builder/submissions",
+      "screenId": "submissions",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/submissions/new",
+      "screenId": "new-submission",
+      "presentation": "sheet"
+    },
+    {
+      "path": "/module/digital.modula.builder/submissions/:draftId",
+      "screenId": "submission-detail",
+      "presentation": "sheet"
+    },
+    {
+      "path": "/module/digital.modula.builder/enrolment",
+      "screenId": "enrolment",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/publishers",
+      "screenId": "publishers",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/releases",
+      "screenId": "releases",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/resources",
+      "screenId": "resources",
+      "presentation": "push"
+    },
+    {
+      "path": "/module/digital.modula.builder/settings",
+      "screenId": "settings",
+      "presentation": "push"
+    }
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "title": "Builder",
+      "description": "Programme home: my membership, the review queue at a glance, my submissions by contribution type, and the programme sections.",
+      "path": "/module/digital.modula.builder",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "builder",
+      "title": "Build",
+      "description": "The visual builder: pick the contribution type, add blocks from the palette, arrange them on the canvas, edit properties, preview live, and submit as a Forge draft.",
+      "path": "/module/digital.modula.builder/builder",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "builder-chat",
+      "title": "AI chat to build",
+      "description": "Describe what you want in natural language and the AI generates the structure — it appears on the canvas for refinement by chat or visually. The provider is pluggable (Nodus, a Moliboo, or an external model); the stub is a placeholder.",
+      "path": "/module/digital.modula.builder/builder/chat",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "packages",
+      "title": "Packages",
+      "description": "The builder library: curated packages of ready-made components and blocks. Browse by type, search, open a package, and drop a component into the current project.",
+      "path": "/module/digital.modula.builder/packages",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "reviews",
+      "title": "Review queue",
+      "description": "Forge drafts awaiting review, across all contribution types. Filter by type and by submitter kind; third-party drafts are badged.",
+      "path": "/module/digital.modula.builder/reviews",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "review-detail",
+      "title": "Review",
+      "description": "One draft under review: security review first (checklist + attestation), then content, then the decision. Approve is gated on the security review.",
+      "path": "/module/digital.modula.builder/reviews/:draftId",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "submissions",
+      "title": "Submissions",
+      "description": "My Forge drafts, by contribution type. Drafts this module created, resolved one by one (there is no list endpoint yet).",
+      "path": "/module/digital.modula.builder/submissions",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "new-submission",
+      "title": "New submission",
+      "description": "Start a Forge draft: pick the contribution type first (module, game, plugin, extension, panel), then the identifier, version, name and permissions.",
+      "path": "/module/digital.modula.builder/submissions/new",
+      "states": [
+        "loading",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "submission-detail",
+      "title": "Submission",
+      "description": "One of my drafts: status, generate, validate, submit for review. Publish stays out of v1 — status and a deep link to the signing ceremony.",
+      "path": "/module/digital.modula.builder/submissions/:draftId",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "enrolment",
+      "title": "Enrolment",
+      "description": "My programme membership, read-only. Enrolment is closed to third parties; the module shows status and never enrols anyone.",
+      "path": "/module/digital.modula.builder/enrolment",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "publishers",
+      "title": "Publishers",
+      "description": "Publishers, namespaces and organisations (admin). Verify a namespace from here.",
+      "path": "/module/digital.modula.builder/publishers",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "releases",
+      "title": "Releases",
+      "description": "Release jobs, read-only. Sign, publish, cancel and resume stay in the publisher console — the module never holds a signing key.",
+      "path": "/module/digital.modula.builder/releases",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "resources",
+      "title": "Resources",
+      "description": "The programme handbook: the programme guide, contribution types, the security review checklist, the submission checklist, publishing and signing.",
+      "path": "/module/digital.modula.builder/resources",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "offline",
+        "unavailable"
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Builder settings",
+      "description": "Review queue page size, submissions page size, the review-queue type filter, and the enrolment-states display.",
+      "path": "/module/digital.modula.builder/settings",
+      "states": [
+        "loading",
+        "error",
+        "permissionDenied",
+        "offline",
+        "unavailable"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "digital.modula.builder.function.review.approve",
+      "functionId": "review-approve",
+      "title": "Approve review (security review required)",
+      "description": "Approve a Forge draft in the review queue. Requires a completed security / malicious-code review (securityReviewed true).",
+      "inputSchemaRef": "schemas/review-decision.schema.json",
+      "outputSchemaRef": "schemas/draft.schema.json",
+      "mutating": true
+    },
+    {
+      "id": "digital.modula.builder.function.review.reject",
+      "functionId": "review-reject",
+      "title": "Reject review",
+      "description": "Reject a Forge draft in the review queue. A reason is required.",
+      "inputSchemaRef": "schemas/review-decision.schema.json",
+      "outputSchemaRef": "schemas/draft.schema.json",
+      "mutating": true
+    },
+    {
+      "id": "digital.modula.builder.function.enrolment.approve",
+      "functionId": "enrolment-approve",
+      "title": "Approve enrolment",
+      "description": "Approve a pending programme enrolment.",
+      "inputSchemaRef": "schemas/enrolment-decision.schema.json",
+      "outputSchemaRef": "schemas/enrolment.schema.json",
+      "mutating": true
+    },
+    {
+      "id": "digital.modula.builder.function.enrolment.suspend",
+      "functionId": "enrolment-suspend",
+      "title": "Suspend enrolment",
+      "description": "Suspend an active programme enrolment.",
+      "inputSchemaRef": "schemas/enrolment-decision.schema.json",
+      "outputSchemaRef": "schemas/enrolment.schema.json",
+      "mutating": true
+    },
+    {
+      "id": "digital.modula.builder.function.draft.submit",
+      "functionId": "draft-submit",
+      "title": "Submit draft for review",
+      "description": "Submit an approved-ready Forge draft for review.",
+      "inputSchemaRef": "schemas/draft-id.schema.json",
+      "outputSchemaRef": "schemas/draft.schema.json",
+      "mutating": true
+    },
+    {
+      "id": "digital.modula.builder.function.draft.generate",
+      "functionId": "draft-generate",
+      "title": "Generate draft",
+      "description": "Run Forge codegen for a draft.",
+      "inputSchemaRef": "schemas/draft-id.schema.json",
+      "outputSchemaRef": "schemas/draft.schema.json",
+      "mutating": true
+    },
+    {
+      "id": "digital.modula.builder.function.draft.validate",
+      "functionId": "draft-validate",
+      "title": "Validate draft",
+      "description": "Run Forge validation for a draft.",
+      "inputSchemaRef": "schemas/draft-id.schema.json",
+      "outputSchemaRef": "schemas/draft.schema.json",
+      "mutating": true
+    },
+    {
+      "id": "digital.modula.builder.function.code.revoke",
+      "functionId": "code-revoke",
+      "title": "Revoke install code",
+      "description": "Revoke an install code. Existing grants keep working; no new redemptions are possible.",
+      "inputSchemaRef": "schemas/code-id.schema.json",
+      "outputSchemaRef": "schemas/install-code.schema.json",
+      "mutating": true
+    },
+    {
+      "id": "digital.modula.builder.function.namespace.verify",
+      "functionId": "namespace-verify",
+      "title": "Verify namespace",
+      "description": "Verify a publisher namespace.",
+      "inputSchemaRef": "schemas/namespace.schema.json",
+      "outputSchemaRef": "schemas/publisher.schema.json",
+      "mutating": true
+    }
+  ],
+  "navigation": {
+    "rootView": "home",
+    "tabs": [
+      {
+        "id": "home",
+        "viewId": "home",
+        "label": "Builder"
+      },
+      {
+        "id": "builder",
+        "viewId": "builder",
+        "label": "Build"
+      },
+      {
+        "id": "packages",
+        "viewId": "packages",
+        "label": "Packages"
+      },
+      {
+        "id": "reviews",
+        "viewId": "reviews",
+        "label": "Review queue"
+      },
+      {
+        "id": "submissions",
+        "viewId": "submissions",
+        "label": "Submissions"
+      },
+      {
+        "id": "enrolment",
+        "viewId": "enrolment",
+        "label": "Enrolment"
+      },
+      {
+        "id": "publishers",
+        "viewId": "publishers",
+        "label": "Publishers"
+      },
+      {
+        "id": "releases",
+        "viewId": "releases",
+        "label": "Releases"
+      },
+      {
+        "id": "resources",
+        "viewId": "resources",
+        "label": "Resources"
+      },
+      {
+        "id": "settings",
+        "viewId": "settings",
+        "label": "Settings"
+      }
+    ],
+    "backBehavior": "host"
+  },
+  "settings": {
+    "viewId": "settings"
+  },
+  "capabilities": {
+    "required": [],
+    "optional": []
+  },
+  "platformRequirements": {
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ]
+  },
+  "accessibility": {
+    "declaration": "host-baseline-with-product-semantics",
+    "screenReader": true,
+    "scalableText": true,
+    "keyboardNavigation": true,
+    "reduceMotion": true
+  }
+}

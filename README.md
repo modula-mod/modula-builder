@@ -71,8 +71,9 @@ frontend/
   lib/                      Typed API client, DraftStore, routes, bundled resources, new-submission rules
   screens/                  The 14 screens (12 compiled to IR + builder/chat pending a host capability)
   components/               DraftRow, pills, the security review form
-  frontend.manifest.json    The emitted declarative artifact (built, deterministic)
-  compiled-frontend.json    The compiled MPS frontend IR (built, deterministic)
+  frontend.manifest.json    The compiled MPS frontend artifact at the MPS default
+                            path (full MPS identity, bound in modula.product.json)
+  builder-frontend.summary.json  The Builder-specific registry summary (built, deterministic)
 scripts/                    Manifest validator, checksum stamper, frontend manifest
                             builder, architecture guard, release verifier
 tests/                      vitest: manifest, boundary, API client, frontend, drafts

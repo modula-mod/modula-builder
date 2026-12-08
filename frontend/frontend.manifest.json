@@ -1,420 +1,227 @@
 {
-  "moduleId": "digital.modula.builder",
-  "version": "1.0.0",
-  "entry": "home",
-  "generator": "@modula/builder build-frontend-manifest",
-  "routes": [
-    {
-      "path": "/module/digital.modula.builder",
-      "screenId": "home",
-      "presentation": "push"
-    },
-    {
-      "path": "/module/digital.modula.builder/builder",
-      "screenId": "builder",
-      "presentation": "push"
-    },
-    {
-      "path": "/module/digital.modula.builder/builder/chat",
-      "screenId": "builder-chat",
-      "presentation": "push"
-    },
-    {
-      "path": "/module/digital.modula.builder/packages",
-      "screenId": "packages",
-      "presentation": "push"
-    },
-    {
-      "path": "/module/digital.modula.builder/reviews",
-      "screenId": "reviews",
-      "presentation": "push"
-    },
-    {
-      "path": "/module/digital.modula.builder/reviews/:draftId",
-      "screenId": "review-detail",
-      "presentation": "sheet"
-    },
-    {
-      "path": "/module/digital.modula.builder/submissions",
-      "screenId": "submissions",
-      "presentation": "push"
-    },
-    {
-      "path": "/module/digital.modula.builder/submissions/new",
-      "screenId": "new-submission",
-      "presentation": "sheet"
-    },
-    {
-      "path": "/module/digital.modula.builder/submissions/:draftId",
-      "screenId": "submission-detail",
-      "presentation": "sheet"
-    },
-    {
-      "path": "/module/digital.modula.builder/enrolment",
-      "screenId": "enrolment",
-      "presentation": "push"
-    },
-    {
-      "path": "/module/digital.modula.builder/publishers",
-      "screenId": "publishers",
-      "presentation": "push"
-    },
-    {
-      "path": "/module/digital.modula.builder/releases",
-      "screenId": "releases",
-      "presentation": "push"
-    },
-    {
-      "path": "/module/digital.modula.builder/resources",
-      "screenId": "resources",
-      "presentation": "push"
-    },
-    {
-      "path": "/module/digital.modula.builder/settings",
-      "screenId": "settings",
-      "presentation": "push"
-    }
-  ],
-  "screens": [
-    {
-      "id": "home",
-      "title": "Builder",
-      "description": "Programme home: my membership, the review queue at a glance, my submissions by contribution type, and the programme sections.",
-      "path": "/module/digital.modula.builder",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "builder",
-      "title": "Build",
-      "description": "The visual builder: pick the contribution type, add blocks from the palette, arrange them on the canvas, edit properties, preview live, and submit as a Forge draft.",
-      "path": "/module/digital.modula.builder/builder",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "builder-chat",
-      "title": "AI chat to build",
-      "description": "Describe what you want in natural language and the AI generates the structure — it appears on the canvas for refinement by chat or visually. The provider is pluggable (Nodus, a Moliboo, or an external model); the stub is a placeholder.",
-      "path": "/module/digital.modula.builder/builder/chat",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "packages",
-      "title": "Packages",
-      "description": "The builder library: curated packages of ready-made components and blocks. Browse by type, search, open a package, and drop a component into the current project.",
-      "path": "/module/digital.modula.builder/packages",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "reviews",
-      "title": "Review queue",
-      "description": "Forge drafts awaiting review, across all contribution types. Filter by type and by submitter kind; third-party drafts are badged.",
-      "path": "/module/digital.modula.builder/reviews",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "review-detail",
-      "title": "Review",
-      "description": "One draft under review: security review first (checklist + attestation), then content, then the decision. Approve is gated on the security review.",
-      "path": "/module/digital.modula.builder/reviews/:draftId",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "submissions",
-      "title": "Submissions",
-      "description": "My Forge drafts, by contribution type. Drafts this module created, resolved one by one (there is no list endpoint yet).",
-      "path": "/module/digital.modula.builder/submissions",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "new-submission",
-      "title": "New submission",
-      "description": "Start a Forge draft: pick the contribution type first (module, game, plugin, extension, panel), then the identifier, version, name and permissions.",
-      "path": "/module/digital.modula.builder/submissions/new",
-      "states": [
-        "loading",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "submission-detail",
-      "title": "Submission",
-      "description": "One of my drafts: status, generate, validate, submit for review. Publish stays out of v1 — status and a deep link to the signing ceremony.",
-      "path": "/module/digital.modula.builder/submissions/:draftId",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "enrolment",
-      "title": "Enrolment",
-      "description": "My programme membership, read-only. Enrolment is closed to third parties; the module shows status and never enrols anyone.",
-      "path": "/module/digital.modula.builder/enrolment",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "publishers",
-      "title": "Publishers",
-      "description": "Publishers, namespaces and organisations (admin). Verify a namespace from here.",
-      "path": "/module/digital.modula.builder/publishers",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "releases",
-      "title": "Releases",
-      "description": "Release jobs, read-only. Sign, publish, cancel and resume stay in the publisher console — the module never holds a signing key.",
-      "path": "/module/digital.modula.builder/releases",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "resources",
-      "title": "Resources",
-      "description": "The programme handbook: the programme guide, contribution types, the security review checklist, the submission checklist, publishing and signing.",
-      "path": "/module/digital.modula.builder/resources",
-      "states": [
-        "loading",
-        "empty",
-        "error",
-        "offline",
-        "unavailable"
-      ]
-    },
-    {
-      "id": "settings",
-      "title": "Builder settings",
-      "description": "Review queue page size, submissions page size, the review-queue type filter, and the enrolment-states display.",
-      "path": "/module/digital.modula.builder/settings",
-      "states": [
-        "loading",
-        "error",
-        "permissionDenied",
-        "offline",
-        "unavailable"
-      ]
-    }
-  ],
+  "$schema": "https://modula.digital/schemas/product-standard/1.0/frontend.schema.json",
+  "accessibility": {
+    "declaration": "host-baseline-with-product-semantics",
+    "keyboardNavigation": true,
+    "reduceMotion": true,
+    "scalableText": true,
+    "screenReader": true
+  },
   "actions": [
     {
-      "id": "digital.modula.builder.function.review.approve",
+      "family": "route.open",
+      "id": "openPackages",
+      "label": "Open packages",
+      "route": "/packages"
+    },
+    {
+      "family": "route.open",
+      "id": "openReviews",
+      "label": "Open review queue",
+      "route": "/reviews"
+    },
+    {
+      "family": "route.open",
+      "id": "openSubmissions",
+      "label": "Open submissions",
+      "route": "/submissions"
+    },
+    {
+      "family": "route.open",
+      "id": "openNewSubmission",
+      "label": "New submission",
+      "route": "/submissions/new"
+    },
+    {
+      "family": "route.open",
+      "id": "openEnrolment",
+      "label": "Open enrolment",
+      "route": "/enrolment"
+    },
+    {
+      "family": "route.open",
+      "id": "openPublishers",
+      "label": "Open publishers",
+      "route": "/publishers"
+    },
+    {
+      "family": "route.open",
+      "id": "openReleases",
+      "label": "Open releases",
+      "route": "/releases"
+    },
+    {
+      "family": "route.open",
+      "id": "openResources",
+      "label": "Open resources",
+      "route": "/resources"
+    },
+    {
+      "family": "route.open",
+      "id": "openSettings",
+      "label": "Open settings",
+      "route": "/settings"
+    },
+    {
+      "family": "route.open",
+      "id": "openReview",
+      "label": "Open review",
+      "recordParam": "draftId",
+      "route": "/reviews/:draftId"
+    },
+    {
+      "family": "route.open",
+      "id": "openSubmission",
+      "label": "Open submission",
+      "recordParam": "draftId",
+      "route": "/submissions/:draftId"
+    },
+    {
+      "confirm": true,
+      "family": "function.invoke",
       "functionId": "review-approve",
-      "title": "Approve review (security review required)",
-      "description": "Approve a Forge draft in the review queue. Requires a completed security / malicious-code review (securityReviewed true).",
-      "inputSchemaRef": "schemas/review-decision.schema.json",
-      "outputSchemaRef": "schemas/draft.schema.json",
-      "mutating": true
+      "id": "digital.modula.builder.function.review.approve",
+      "inputBinding": "securityReview",
+      "label": "Approve review (security review required)",
+      "recordIdBinding": "draft"
     },
     {
-      "id": "digital.modula.builder.function.review.reject",
+      "confirm": true,
+      "family": "function.invoke",
       "functionId": "review-reject",
-      "title": "Reject review",
-      "description": "Reject a Forge draft in the review queue. A reason is required.",
-      "inputSchemaRef": "schemas/review-decision.schema.json",
-      "outputSchemaRef": "schemas/draft.schema.json",
-      "mutating": true
+      "id": "digital.modula.builder.function.review.reject",
+      "inputBinding": "securityReview",
+      "label": "Reject review",
+      "recordIdBinding": "draft"
     },
     {
-      "id": "digital.modula.builder.function.enrolment.approve",
+      "confirm": true,
+      "family": "function.invoke",
       "functionId": "enrolment-approve",
-      "title": "Approve enrolment",
-      "description": "Approve a pending programme enrolment.",
-      "inputSchemaRef": "schemas/enrolment-decision.schema.json",
-      "outputSchemaRef": "schemas/enrolment.schema.json",
-      "mutating": true
+      "id": "digital.modula.builder.function.enrolment.approve",
+      "label": "Approve enrolment",
+      "recordIdBinding": "enrolments"
     },
     {
-      "id": "digital.modula.builder.function.enrolment.suspend",
+      "confirm": true,
+      "family": "function.invoke",
       "functionId": "enrolment-suspend",
-      "title": "Suspend enrolment",
-      "description": "Suspend an active programme enrolment.",
-      "inputSchemaRef": "schemas/enrolment-decision.schema.json",
-      "outputSchemaRef": "schemas/enrolment.schema.json",
-      "mutating": true
+      "id": "digital.modula.builder.function.enrolment.suspend",
+      "label": "Suspend enrolment",
+      "recordIdBinding": "enrolments"
     },
     {
-      "id": "digital.modula.builder.function.draft.submit",
-      "functionId": "draft-submit",
-      "title": "Submit draft for review",
-      "description": "Submit an approved-ready Forge draft for review.",
-      "inputSchemaRef": "schemas/draft-id.schema.json",
-      "outputSchemaRef": "schemas/draft.schema.json",
-      "mutating": true
-    },
-    {
-      "id": "digital.modula.builder.function.draft.generate",
+      "family": "function.invoke",
       "functionId": "draft-generate",
-      "title": "Generate draft",
-      "description": "Run Forge codegen for a draft.",
-      "inputSchemaRef": "schemas/draft-id.schema.json",
-      "outputSchemaRef": "schemas/draft.schema.json",
-      "mutating": true
+      "id": "digital.modula.builder.function.draft.generate",
+      "label": "Generate draft",
+      "recordIdBinding": "draft"
     },
     {
-      "id": "digital.modula.builder.function.draft.validate",
+      "family": "function.invoke",
       "functionId": "draft-validate",
-      "title": "Validate draft",
-      "description": "Run Forge validation for a draft.",
-      "inputSchemaRef": "schemas/draft-id.schema.json",
-      "outputSchemaRef": "schemas/draft.schema.json",
-      "mutating": true
+      "id": "digital.modula.builder.function.draft.validate",
+      "label": "Validate draft",
+      "recordIdBinding": "draft"
     },
     {
-      "id": "digital.modula.builder.function.code.revoke",
+      "confirm": true,
+      "family": "function.invoke",
+      "functionId": "draft-submit",
+      "id": "digital.modula.builder.function.draft.submit",
+      "label": "Submit draft for review",
+      "recordIdBinding": "draft"
+    },
+    {
+      "confirm": true,
+      "family": "function.invoke",
       "functionId": "code-revoke",
-      "title": "Revoke install code",
-      "description": "Revoke an install code. Existing grants keep working; no new redemptions are possible.",
-      "inputSchemaRef": "schemas/code-id.schema.json",
-      "outputSchemaRef": "schemas/install-code.schema.json",
-      "mutating": true
+      "id": "digital.modula.builder.function.code.revoke",
+      "label": "Revoke install code",
+      "recordIdBinding": "installCodes"
     },
     {
-      "id": "digital.modula.builder.function.namespace.verify",
+      "family": "function.invoke",
       "functionId": "namespace-verify",
-      "title": "Verify namespace",
-      "description": "Verify a publisher namespace.",
-      "inputSchemaRef": "schemas/namespace.schema.json",
-      "outputSchemaRef": "schemas/publisher.schema.json",
-      "mutating": true
+      "id": "digital.modula.builder.function.namespace.verify",
+      "label": "Verify namespace",
+      "recordIdBinding": "publishers"
+    },
+    {
+      "family": "record.create",
+      "id": "createDraft",
+      "inputBinding": "newSubmission",
+      "label": "Create draft",
+      "recordType": "forge-draft"
+    },
+    {
+      "family": "settings.update",
+      "id": "saveSettings",
+      "inputBinding": "builderSettings",
+      "label": "Save settings"
     }
   ],
+  "capabilities": {
+    "optional": [],
+    "required": []
+  },
+  "entry": "home",
+  "frontendSchemaVersion": "1.0.0",
+  "hostRuntime": {
+    "versionRange": ">=1.0.0 <2.0.0"
+  },
+  "mode": "declarative",
+  "mpsVersion": "1.0",
   "navigation": {
+    "backBehavior": "host",
     "rootView": "home",
     "tabs": [
       {
         "id": "home",
-        "viewId": "home",
-        "label": "Builder"
-      },
-      {
-        "id": "builder",
-        "viewId": "builder",
-        "label": "Build"
+        "label": "Builder",
+        "viewId": "home"
       },
       {
         "id": "packages",
-        "viewId": "packages",
-        "label": "Packages"
+        "label": "Packages",
+        "viewId": "packages"
       },
       {
         "id": "reviews",
-        "viewId": "reviews",
-        "label": "Review queue"
+        "label": "Review queue",
+        "viewId": "reviews"
       },
       {
         "id": "submissions",
-        "viewId": "submissions",
-        "label": "Submissions"
+        "label": "Submissions",
+        "viewId": "submissions"
       },
       {
         "id": "enrolment",
-        "viewId": "enrolment",
-        "label": "Enrolment"
+        "label": "Enrolment",
+        "viewId": "enrolment"
       },
       {
         "id": "publishers",
-        "viewId": "publishers",
-        "label": "Publishers"
+        "label": "Publishers",
+        "viewId": "publishers"
       },
       {
         "id": "releases",
-        "viewId": "releases",
-        "label": "Releases"
+        "label": "Releases",
+        "viewId": "releases"
       },
       {
         "id": "resources",
-        "viewId": "resources",
-        "label": "Resources"
+        "label": "Resources",
+        "viewId": "resources"
       },
       {
         "id": "settings",
-        "viewId": "settings",
-        "label": "Settings"
+        "label": "Settings",
+        "viewId": "settings"
       }
-    ],
-    "backBehavior": "host"
-  },
-  "settings": {
-    "viewId": "settings"
-  },
-  "capabilities": {
-    "required": [],
-    "optional": []
+    ]
   },
   "platformRequirements": {
     "platforms": [
@@ -423,11 +230,2674 @@
       "web"
     ]
   },
-  "accessibility": {
-    "declaration": "host-baseline-with-product-semantics",
-    "screenReader": true,
-    "scalableText": true,
-    "keyboardNavigation": true,
-    "reduceMotion": true
-  }
+  "productId": "digital.modula.builder",
+  "releaseVersion": "1.0.0",
+  "routes": [
+    {
+      "path": "/",
+      "viewId": "home"
+    },
+    {
+      "path": "/packages",
+      "viewId": "packages"
+    },
+    {
+      "path": "/reviews",
+      "viewId": "reviews"
+    },
+    {
+      "path": "/reviews/:draftId",
+      "presentation": "sheet",
+      "viewId": "review-detail"
+    },
+    {
+      "path": "/submissions",
+      "viewId": "submissions"
+    },
+    {
+      "path": "/submissions/new",
+      "presentation": "sheet",
+      "viewId": "new-submission"
+    },
+    {
+      "path": "/submissions/:draftId",
+      "presentation": "sheet",
+      "viewId": "submission-detail"
+    },
+    {
+      "path": "/enrolment",
+      "viewId": "enrolment"
+    },
+    {
+      "path": "/publishers",
+      "viewId": "publishers"
+    },
+    {
+      "path": "/releases",
+      "viewId": "releases"
+    },
+    {
+      "path": "/resources",
+      "viewId": "resources"
+    },
+    {
+      "path": "/settings",
+      "viewId": "settings"
+    }
+  ],
+  "schema": "modula.frontend.1.0",
+  "settings": {
+    "viewId": "settings"
+  },
+  "views": [
+    {
+      "bindings": [
+        {
+          "id": "reviewQueue",
+          "query": {
+            "filterParam": "filter",
+            "limit": 5,
+            "sortParam": "sort"
+          },
+          "recordType": "forge-draft",
+          "source": "record.query"
+        }
+      ],
+      "id": "home",
+      "kind": "dashboard",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "Run the Builder Programme: Forge drafts for every contribution type, the review queue, enrolments, publishers, releases and builder resources.",
+                "type": "text"
+              },
+              {
+                "text": "Security review first — a draft cannot be approved until its security review is passed.",
+                "type": "text",
+                "variant": "subtitle"
+              }
+            ],
+            "text": "Builder",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "Drafts awaiting review, across all contribution types. Open the queue to filter, search and sort.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "action": "openReview",
+                "binding": "reviewQueue",
+                "children": [
+                  {
+                    "binding": "reviewQueue",
+                    "children": [
+                      {
+                        "binding": "reviewQueue",
+                        "type": "text",
+                        "valuePath": "name",
+                        "variant": "title"
+                      },
+                      {
+                        "binding": "reviewQueue",
+                        "type": "text",
+                        "valuePath": "contributionId",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "reviewQueue",
+                        "type": "text",
+                        "valuePath": "version",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "reviewQueue",
+                        "type": "badge",
+                        "valuePath": "contributionType"
+                      },
+                      {
+                        "binding": "reviewQueue",
+                        "type": "badge",
+                        "valuePath": "status"
+                      },
+                      {
+                        "binding": "reviewQueue",
+                        "type": "badge",
+                        "valuePath": "submitterKind"
+                      }
+                    ],
+                    "type": "recordRow"
+                  }
+                ],
+                "type": "recordList"
+              },
+              {
+                "action": "openReviews",
+                "text": "Open review queue",
+                "type": "button"
+              }
+            ],
+            "text": "Review queue",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "action": "openPackages",
+                    "children": [
+                      {
+                        "text": "Packages",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "The builder library: curated packages of ready-made components and blocks.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "action": "openReviews",
+                    "children": [
+                      {
+                        "text": "Review queue",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "Forge drafts awaiting review.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "action": "openSubmissions",
+                    "children": [
+                      {
+                        "text": "Submissions",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "My Forge drafts, by contribution type.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "action": "openEnrolment",
+                    "children": [
+                      {
+                        "text": "Enrolment",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "Programme membership, read-only. Enrolment is closed to third parties.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "action": "openPublishers",
+                    "children": [
+                      {
+                        "text": "Publishers",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "Publishers, namespaces and organisations.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "action": "openReleases",
+                    "children": [
+                      {
+                        "text": "Releases",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "Release jobs, read-only.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "action": "openResources",
+                    "children": [
+                      {
+                        "text": "Resources",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "The programme handbook, bundled with the module.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "action": "openSettings",
+                    "children": [
+                      {
+                        "text": "Settings",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "Builder settings.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  }
+                ],
+                "type": "stack"
+              }
+            ],
+            "text": "Programme",
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "empty": {
+          "text": "Nothing here yet",
+          "type": "emptyState"
+        },
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "Builder"
+    },
+    {
+      "id": "packages",
+      "kind": "collection",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "Curated packages of ready-made components — browse, pick one, and drop it into your build once the builder canvas lands.",
+                "type": "text"
+              }
+            ],
+            "text": "Packages",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "The everyday building blocks: headings, text, buttons, images, lists and cards. For: module, game, plugin, extension, panel, other.",
+                "type": "text"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "text": "Section heading",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "A title for a section.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "children": [
+                      {
+                        "text": "Paragraph",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "A paragraph of text.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "children": [
+                      {
+                        "text": "Action button",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "An action the user taps.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "children": [
+                      {
+                        "text": "Image with caption",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "An image with a caption.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "children": [
+                      {
+                        "text": "Item list",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "A list of items, one per line.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "children": [
+                      {
+                        "text": "Card",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "A card with a title and a body.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  }
+                ],
+                "type": "stack"
+              }
+            ],
+            "text": "UI blocks",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "What a game needs: the play area, the leaderboard and the numbers. For: game.",
+                "type": "text"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "text": "Game canvas",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "The play area of a game.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "children": [
+                      {
+                        "text": "Leaderboard",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "A ranked list of players and scores.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "children": [
+                      {
+                        "text": "Score stats",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "A row of numbers (counts, totals).",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  }
+                ],
+                "type": "stack"
+              }
+            ],
+            "text": "Game components",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "Input and conversation: forms to fill in and a chat panel. For: module, panel, extension, other.",
+                "type": "text"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "text": "Form",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "A form with fields the user fills in.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "children": [
+                      {
+                        "text": "Chat panel",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "A conversation panel.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  }
+                ],
+                "type": "stack"
+              }
+            ],
+            "text": "Forms & chat",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "Panels and dashboards: stats, lists and cards for a panel surface. For: panel, module, other.",
+                "type": "text"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "text": "Stats row",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "A row of numbers (counts, totals).",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "children": [
+                      {
+                        "text": "Panel list",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "A list of items, one per line.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  },
+                  {
+                    "children": [
+                      {
+                        "text": "Panel card",
+                        "type": "text",
+                        "variant": "title"
+                      },
+                      {
+                        "text": "A card with a title and a body.",
+                        "type": "text",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "row"
+                  }
+                ],
+                "type": "stack"
+              }
+            ],
+            "text": "Panel kit",
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "empty": {
+          "text": "No packages match",
+          "type": "emptyState"
+        },
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "Packages"
+    },
+    {
+      "bindings": [
+        {
+          "id": "reviewQueue",
+          "query": {
+            "filterParam": "filter",
+            "limit": 50,
+            "searchParam": "q",
+            "sortParam": "sort"
+          },
+          "recordType": "forge-draft",
+          "source": "record.query"
+        }
+      ],
+      "id": "reviews",
+      "kind": "collection",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "Drafts awaiting review, across all contribution types. Security review first — a draft cannot be approved until its security review is passed.",
+                "type": "text"
+              },
+              {
+                "binding": "reviewQueue",
+                "text": "Search the queue",
+                "type": "search"
+              },
+              {
+                "binding": "reviewQueue",
+                "text": "Contribution type",
+                "type": "filter"
+              },
+              {
+                "binding": "reviewQueue",
+                "text": "Submitter kind",
+                "type": "filter"
+              },
+              {
+                "binding": "reviewQueue",
+                "text": "Status",
+                "type": "filter"
+              },
+              {
+                "binding": "reviewQueue",
+                "text": "Sort",
+                "type": "sort"
+              },
+              {
+                "action": "openReview",
+                "binding": "reviewQueue",
+                "children": [
+                  {
+                    "binding": "reviewQueue",
+                    "children": [
+                      {
+                        "binding": "reviewQueue",
+                        "type": "text",
+                        "valuePath": "name",
+                        "variant": "title"
+                      },
+                      {
+                        "binding": "reviewQueue",
+                        "type": "text",
+                        "valuePath": "contributionId",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "reviewQueue",
+                        "type": "text",
+                        "valuePath": "version",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "reviewQueue",
+                        "type": "badge",
+                        "valuePath": "contributionType"
+                      },
+                      {
+                        "binding": "reviewQueue",
+                        "type": "badge",
+                        "valuePath": "status"
+                      },
+                      {
+                        "binding": "reviewQueue",
+                        "type": "badge",
+                        "valuePath": "submitterKind"
+                      }
+                    ],
+                    "type": "recordRow"
+                  }
+                ],
+                "type": "recordList"
+              }
+            ],
+            "text": "Review queue",
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "empty": {
+          "text": "Review queue is clear",
+          "type": "emptyState"
+        },
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "Review queue"
+    },
+    {
+      "bindings": [
+        {
+          "id": "draft",
+          "recordIdParam": "draftId",
+          "recordType": "forge-draft",
+          "source": "record.detail"
+        },
+        {
+          "id": "securityReview",
+          "source": "installation"
+        }
+      ],
+      "id": "review-detail",
+      "kind": "detail",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "binding": "draft",
+                "type": "text",
+                "valuePath": "name",
+                "variant": "title"
+              },
+              {
+                "binding": "draft",
+                "type": "text",
+                "valuePath": "contributionId",
+                "variant": "subtitle"
+              },
+              {
+                "binding": "draft",
+                "type": "text",
+                "valuePath": "version",
+                "variant": "subtitle"
+              },
+              {
+                "binding": "draft",
+                "type": "badge",
+                "valuePath": "contributionType"
+              },
+              {
+                "binding": "draft",
+                "type": "badge",
+                "valuePath": "status"
+              },
+              {
+                "binding": "draft",
+                "type": "badge",
+                "valuePath": "submitterKind"
+              },
+              {
+                "binding": "draft",
+                "type": "text",
+                "valuePath": "description"
+              }
+            ],
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "First step — a draft cannot be approved until this is passed. Work through every check; a check the server does not emit yet (no automated scan today) is answered by hand from the diff, and the notes say so.",
+                "type": "text"
+              },
+              {
+                "text": "Approving requires every check that matters to read Pass or Not applicable. Any Fail fails the review.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "children": [
+                  {
+                    "binding": "securityReview",
+                    "field": {
+                      "helpText": "No eval / new Function / dynamic code execution, no obfuscated payloads, no hidden network calls. (Automated scan — server follow-up; until it exists the reviewer reads the diff.)",
+                      "id": "static-scan",
+                      "label": "Static scan clean",
+                      "options": [
+                        {
+                          "label": "Pass",
+                          "value": "pass"
+                        },
+                        {
+                          "label": "Fail",
+                          "value": "fail"
+                        },
+                        {
+                          "label": "Not applicable",
+                          "value": "not-applicable"
+                        },
+                        {
+                          "label": "Unavailable",
+                          "value": "unavailable"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "securityReview",
+                    "field": {
+                      "helpText": "Every declared permission is actually needed, and the code asks for nothing it did not declare.",
+                      "id": "permissions-match",
+                      "label": "Permissions match what the code does",
+                      "options": [
+                        {
+                          "label": "Pass",
+                          "value": "pass"
+                        },
+                        {
+                          "label": "Fail",
+                          "value": "fail"
+                        },
+                        {
+                          "label": "Not applicable",
+                          "value": "not-applicable"
+                        },
+                        {
+                          "label": "Unavailable",
+                          "value": "unavailable"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "securityReview",
+                    "field": {
+                      "helpText": "No code fetched and executed at runtime; all executable code is inside the signed package.",
+                      "id": "no-remote-code",
+                      "label": "No remote executable code",
+                      "options": [
+                        {
+                          "label": "Pass",
+                          "value": "pass"
+                        },
+                        {
+                          "label": "Fail",
+                          "value": "fail"
+                        },
+                        {
+                          "label": "Not applicable",
+                          "value": "not-applicable"
+                        },
+                        {
+                          "label": "Unavailable",
+                          "value": "unavailable"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "securityReview",
+                    "field": {
+                      "helpText": "The package hash matches the source repository commit, and the commit is from the claimed publisher.",
+                      "id": "provenance",
+                      "label": "Source provenance verified",
+                      "options": [
+                        {
+                          "label": "Pass",
+                          "value": "pass"
+                        },
+                        {
+                          "label": "Fail",
+                          "value": "fail"
+                        },
+                        {
+                          "label": "Not applicable",
+                          "value": "not-applicable"
+                        },
+                        {
+                          "label": "Unavailable",
+                          "value": "unavailable"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "securityReview",
+                    "field": {
+                      "helpText": "No user data sent anywhere the manifest does not declare — no credentials, tokens, contacts or content leaving the device undeclared.",
+                      "id": "no-exfiltration",
+                      "label": "No data exfiltration",
+                      "options": [
+                        {
+                          "label": "Pass",
+                          "value": "pass"
+                        },
+                        {
+                          "label": "Fail",
+                          "value": "fail"
+                        },
+                        {
+                          "label": "Not applicable",
+                          "value": "not-applicable"
+                        },
+                        {
+                          "label": "Unavailable",
+                          "value": "unavailable"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "securityReview",
+                    "field": {
+                      "helpText": "The package is signed by the publisher it claims, with an active signing identity.",
+                      "id": "signing-identity",
+                      "label": "Signing identity correct",
+                      "options": [
+                        {
+                          "label": "Pass",
+                          "value": "pass"
+                        },
+                        {
+                          "label": "Fail",
+                          "value": "fail"
+                        },
+                        {
+                          "label": "Not applicable",
+                          "value": "not-applicable"
+                        },
+                        {
+                          "label": "Unavailable",
+                          "value": "unavailable"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "securityReview",
+                    "field": {
+                      "id": "notes",
+                      "label": "Security notes",
+                      "placeholder": "What was checked, what was found, what is still unavailable.",
+                      "type": "multilineText"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "securityReview",
+                    "field": {
+                      "id": "decisionReason",
+                      "label": "Decision reason",
+                      "placeholder": "Required to reject; included with the approval.",
+                      "type": "multilineText"
+                    },
+                    "type": "field"
+                  }
+                ],
+                "type": "section"
+              },
+              {
+                "text": "Approving requires this section to read “Security review passed”. Until then the Approve button stays disabled.",
+                "type": "text",
+                "variant": "subtitle"
+              }
+            ],
+            "text": "Security review",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "text": "Package hash",
+                    "type": "text"
+                  },
+                  {
+                    "binding": "draft",
+                    "type": "text",
+                    "valuePath": "packageSha256",
+                    "variant": "subtitle"
+                  }
+                ],
+                "type": "row"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Template pin",
+                    "type": "text"
+                  },
+                  {
+                    "binding": "draft",
+                    "type": "text",
+                    "valuePath": "templatePin",
+                    "variant": "subtitle"
+                  }
+                ],
+                "type": "row"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Submitted by",
+                    "type": "text"
+                  },
+                  {
+                    "binding": "draft",
+                    "type": "text",
+                    "valuePath": "ownerAccountId",
+                    "variant": "subtitle"
+                  }
+                ],
+                "type": "row"
+              }
+            ],
+            "text": "Content review",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "Approving requires the security review above to read “Security review passed”. There is no way around it — the host function refuses to approve without a passed attestation.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "action": "digital.modula.builder.function.review.approve",
+                "text": "Approve",
+                "type": "button"
+              },
+              {
+                "action": "digital.modula.builder.function.review.reject",
+                "text": "Reject",
+                "type": "button"
+              }
+            ],
+            "text": "Decision",
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "empty": {
+          "text": "Draft not found",
+          "type": "emptyState"
+        },
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "Review"
+    },
+    {
+      "bindings": [
+        {
+          "id": "myDrafts",
+          "query": {
+            "filterParam": "filter",
+            "limit": 50,
+            "sortParam": "sort"
+          },
+          "recordType": "forge-draft",
+          "source": "record.query"
+        }
+      ],
+      "id": "submissions",
+      "kind": "collection",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "Drafts I created, across all contribution types.",
+                "type": "text"
+              },
+              {
+                "action": "openNewSubmission",
+                "text": "New submission",
+                "type": "button"
+              },
+              {
+                "binding": "myDrafts",
+                "text": "Contribution type",
+                "type": "filter"
+              },
+              {
+                "binding": "myDrafts",
+                "text": "Sort",
+                "type": "sort"
+              },
+              {
+                "action": "openSubmission",
+                "binding": "myDrafts",
+                "children": [
+                  {
+                    "binding": "myDrafts",
+                    "children": [
+                      {
+                        "binding": "myDrafts",
+                        "type": "text",
+                        "valuePath": "name",
+                        "variant": "title"
+                      },
+                      {
+                        "binding": "myDrafts",
+                        "type": "text",
+                        "valuePath": "contributionId",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "myDrafts",
+                        "type": "text",
+                        "valuePath": "version",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "myDrafts",
+                        "type": "badge",
+                        "valuePath": "contributionType"
+                      },
+                      {
+                        "binding": "myDrafts",
+                        "type": "badge",
+                        "valuePath": "status"
+                      },
+                      {
+                        "binding": "myDrafts",
+                        "type": "badge",
+                        "valuePath": "submitterKind"
+                      }
+                    ],
+                    "type": "recordRow"
+                  }
+                ],
+                "type": "recordList"
+              }
+            ],
+            "text": "Submissions",
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "empty": {
+          "text": "No submissions yet",
+          "type": "emptyState"
+        },
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "Submissions"
+    },
+    {
+      "bindings": [
+        {
+          "id": "newSubmission",
+          "source": "installation"
+        }
+      ],
+      "id": "new-submission",
+      "kind": "form",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "text": "Pick the type first — it decides the identifier and the packaging template.",
+                    "type": "text"
+                  },
+                  {
+                    "binding": "newSubmission",
+                    "field": {
+                      "id": "contributionType",
+                      "label": "Contribution type",
+                      "options": [
+                        {
+                          "label": "Module",
+                          "value": "module"
+                        },
+                        {
+                          "label": "Game",
+                          "value": "game"
+                        },
+                        {
+                          "label": "Plugin",
+                          "value": "plugin"
+                        },
+                        {
+                          "label": "Extension",
+                          "value": "extension"
+                        },
+                        {
+                          "label": "Panel",
+                          "value": "panel"
+                        },
+                        {
+                          "label": "Other",
+                          "value": "other"
+                        }
+                      ],
+                      "required": true,
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "newSubmission",
+                    "field": {
+                      "id": "name",
+                      "label": "Name",
+                      "placeholder": "My contribution",
+                      "required": true,
+                      "type": "text"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "newSubmission",
+                    "field": {
+                      "id": "description",
+                      "label": "Description",
+                      "placeholder": "What it is, in one or two sentences.",
+                      "required": true,
+                      "type": "multilineText"
+                    },
+                    "type": "field"
+                  }
+                ],
+                "text": "Basics",
+                "type": "section"
+              },
+              {
+                "children": [
+                  {
+                    "binding": "newSubmission",
+                    "field": {
+                      "id": "contributionId",
+                      "label": "Contribution ID",
+                      "placeholder": "digital.modula.example",
+                      "required": true,
+                      "type": "text",
+                      "validation": {
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)+$"
+                      }
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "newSubmission",
+                    "field": {
+                      "id": "version",
+                      "label": "Version",
+                      "placeholder": "1.0.0",
+                      "required": true,
+                      "type": "text",
+                      "validation": {
+                        "pattern": "^\\d+\\.\\d+\\.\\d+$"
+                      }
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "newSubmission",
+                    "field": {
+                      "id": "sourceRepository",
+                      "label": "Source repository",
+                      "placeholder": "https://github.com/modula-mod/modula-example",
+                      "type": "url"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "newSubmission",
+                    "field": {
+                      "helpText": "One collection id per line.",
+                      "id": "collections",
+                      "label": "Collections (one per line)",
+                      "placeholder": "notes\nsettings",
+                      "type": "multilineText"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "newSubmission",
+                    "field": {
+                      "helpText": "One function id per line. Functions default to host execution and non-mutating; the full function declaration is a server follow-up.",
+                      "id": "functions",
+                      "label": "Functions (one per line)",
+                      "placeholder": "note.create\nnote.list",
+                      "type": "multilineText"
+                    },
+                    "type": "field"
+                  }
+                ],
+                "text": "Identity",
+                "type": "section"
+              },
+              {
+                "children": [
+                  {
+                    "text": "One permission per line, each with a reason — what it does and why the contribution cannot work without it. A permission without a reason is not accepted.",
+                    "type": "text"
+                  },
+                  {
+                    "binding": "newSubmission",
+                    "field": {
+                      "helpText": "One per line: “permission: reason”.",
+                      "id": "permissions",
+                      "label": "Permissions",
+                      "placeholder": "routes:register: Register the module host routes.",
+                      "type": "multilineText"
+                    },
+                    "type": "field"
+                  }
+                ],
+                "text": "Permissions",
+                "type": "section"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Everything checks out — create the draft.",
+                    "type": "text",
+                    "variant": "subtitle"
+                  },
+                  {
+                    "action": "createDraft",
+                    "text": "Create draft",
+                    "type": "button"
+                  }
+                ],
+                "text": "Create",
+                "type": "section"
+              }
+            ],
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "New submission"
+    },
+    {
+      "bindings": [
+        {
+          "id": "draft",
+          "recordIdParam": "draftId",
+          "recordType": "forge-draft",
+          "source": "record.detail"
+        }
+      ],
+      "id": "submission-detail",
+      "kind": "detail",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "binding": "draft",
+                "type": "text",
+                "valuePath": "name",
+                "variant": "title"
+              },
+              {
+                "binding": "draft",
+                "type": "text",
+                "valuePath": "contributionId",
+                "variant": "subtitle"
+              },
+              {
+                "binding": "draft",
+                "type": "text",
+                "valuePath": "version",
+                "variant": "subtitle"
+              },
+              {
+                "binding": "draft",
+                "type": "badge",
+                "valuePath": "contributionType"
+              },
+              {
+                "binding": "draft",
+                "type": "badge",
+                "valuePath": "status"
+              },
+              {
+                "binding": "draft",
+                "type": "text",
+                "valuePath": "description"
+              }
+            ],
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "binding": "draft",
+                "type": "text",
+                "valuePath": "status",
+                "variant": "subtitle"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Generated",
+                    "type": "text"
+                  },
+                  {
+                    "text": "Step 1 of 5",
+                    "type": "text",
+                    "variant": "subtitle"
+                  }
+                ],
+                "type": "row"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Validated",
+                    "type": "text"
+                  },
+                  {
+                    "text": "Step 2 of 5",
+                    "type": "text",
+                    "variant": "subtitle"
+                  }
+                ],
+                "type": "row"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Submitted for review",
+                    "type": "text"
+                  },
+                  {
+                    "text": "Step 3 of 5",
+                    "type": "text",
+                    "variant": "subtitle"
+                  }
+                ],
+                "type": "row"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Approved",
+                    "type": "text"
+                  },
+                  {
+                    "text": "Step 4 of 5",
+                    "type": "text",
+                    "variant": "subtitle"
+                  }
+                ],
+                "type": "row"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Published",
+                    "type": "text"
+                  },
+                  {
+                    "text": "Step 5 of 5",
+                    "type": "text",
+                    "variant": "subtitle"
+                  }
+                ],
+                "type": "row"
+              }
+            ],
+            "text": "Progress",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "text": "Package hash",
+                    "type": "text"
+                  },
+                  {
+                    "binding": "draft",
+                    "type": "text",
+                    "valuePath": "packageSha256",
+                    "variant": "subtitle"
+                  }
+                ],
+                "type": "row"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Template pin",
+                    "type": "text"
+                  },
+                  {
+                    "binding": "draft",
+                    "type": "text",
+                    "valuePath": "templatePin",
+                    "variant": "subtitle"
+                  }
+                ],
+                "type": "row"
+              },
+              {
+                "action": "digital.modula.builder.function.draft.generate",
+                "text": "Generate",
+                "type": "button"
+              },
+              {
+                "action": "digital.modula.builder.function.draft.validate",
+                "text": "Validate",
+                "type": "button"
+              },
+              {
+                "action": "digital.modula.builder.function.draft.submit",
+                "text": "Submit for review",
+                "type": "button"
+              }
+            ],
+            "text": "Forge",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "Publish stays out of this module in v1. After approval, the draft goes to the signing ceremony, then to publish in the publisher console. This module never holds a signing key.",
+                "type": "text"
+              },
+              {
+                "text": "Publish opens after approval.",
+                "type": "text",
+                "variant": "subtitle"
+              }
+            ],
+            "text": "Publish",
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "empty": {
+          "text": "Draft not found",
+          "type": "emptyState"
+        },
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "Submission"
+    },
+    {
+      "bindings": [
+        {
+          "id": "enrolments",
+          "query": {
+            "limit": 50
+          },
+          "recordType": "enrolment",
+          "source": "record.query"
+        }
+      ],
+      "id": "enrolment",
+      "kind": "collection",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "Not enrolled in the Builder Programme. Enrolment is closed to third parties — contact Modula.",
+                "type": "text"
+              },
+              {
+                "text": "Enrolment stays closed. This screen shows status only; there is no sign-up action here.",
+                "type": "text",
+                "variant": "subtitle"
+              }
+            ],
+            "text": "My enrolment",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "actions": [
+                  "digital.modula.builder.function.enrolment.approve",
+                  "digital.modula.builder.function.enrolment.suspend"
+                ],
+                "binding": "enrolments",
+                "children": [
+                  {
+                    "binding": "enrolments",
+                    "children": [
+                      {
+                        "binding": "enrolments",
+                        "type": "text",
+                        "valuePath": "accountId",
+                        "variant": "title"
+                      },
+                      {
+                        "binding": "enrolments",
+                        "type": "text",
+                        "valuePath": "state",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "recordRow"
+                  }
+                ],
+                "type": "recordList"
+              }
+            ],
+            "text": "Enrolments (admin)",
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "empty": {
+          "text": "No enrolments to review",
+          "type": "emptyState"
+        },
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "Enrolment"
+    },
+    {
+      "bindings": [
+        {
+          "id": "publishers",
+          "query": {
+            "limit": 50
+          },
+          "recordType": "publisher",
+          "source": "record.query"
+        },
+        {
+          "id": "organisations",
+          "query": {
+            "limit": 50
+          },
+          "recordType": "organisation",
+          "source": "record.query"
+        },
+        {
+          "id": "products",
+          "query": {
+            "limit": 50
+          },
+          "recordType": "developer-product",
+          "source": "record.query"
+        },
+        {
+          "id": "installCodes",
+          "query": {
+            "limit": 50
+          },
+          "recordType": "install-code",
+          "source": "record.query"
+        }
+      ],
+      "id": "publishers",
+      "kind": "collection",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "actions": [
+                  "digital.modula.builder.function.namespace.verify"
+                ],
+                "binding": "publishers",
+                "children": [
+                  {
+                    "binding": "publishers",
+                    "children": [
+                      {
+                        "binding": "publishers",
+                        "type": "text",
+                        "valuePath": "displayName",
+                        "variant": "title"
+                      },
+                      {
+                        "binding": "publishers",
+                        "type": "text",
+                        "valuePath": "publisherId",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "publishers",
+                        "type": "text",
+                        "valuePath": "trustLevel",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "publishers",
+                        "type": "text",
+                        "valuePath": "status",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "recordRow"
+                  }
+                ],
+                "type": "recordList"
+              }
+            ],
+            "text": "Publishers",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "binding": "organisations",
+                "children": [
+                  {
+                    "binding": "organisations",
+                    "children": [
+                      {
+                        "binding": "organisations",
+                        "type": "text",
+                        "valuePath": "displayName",
+                        "variant": "title"
+                      },
+                      {
+                        "binding": "organisations",
+                        "type": "text",
+                        "valuePath": "slug",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "organisations",
+                        "type": "text",
+                        "valuePath": "memberCount",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "organisations",
+                        "type": "text",
+                        "valuePath": "status",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "recordRow"
+                  }
+                ],
+                "type": "recordList"
+              }
+            ],
+            "text": "Organisations",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "binding": "products",
+                "children": [
+                  {
+                    "binding": "products",
+                    "children": [
+                      {
+                        "binding": "products",
+                        "type": "text",
+                        "valuePath": "displayName",
+                        "variant": "title"
+                      },
+                      {
+                        "binding": "products",
+                        "type": "text",
+                        "valuePath": "productId",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "products",
+                        "type": "text",
+                        "valuePath": "kind",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "products",
+                        "type": "text",
+                        "valuePath": "state",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "recordRow"
+                  }
+                ],
+                "type": "recordList"
+              }
+            ],
+            "text": "Products",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "actions": [
+                  "digital.modula.builder.function.code.revoke"
+                ],
+                "binding": "installCodes",
+                "children": [
+                  {
+                    "binding": "installCodes",
+                    "children": [
+                      {
+                        "binding": "installCodes",
+                        "type": "text",
+                        "valuePath": "codeId",
+                        "variant": "title"
+                      },
+                      {
+                        "binding": "installCodes",
+                        "type": "text",
+                        "valuePath": "status",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "installCodes",
+                        "type": "text",
+                        "valuePath": "uses",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "recordRow"
+                  }
+                ],
+                "type": "recordList"
+              }
+            ],
+            "text": "Install codes",
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "empty": {
+          "text": "No publishers",
+          "type": "emptyState"
+        },
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "Publishers"
+    },
+    {
+      "bindings": [
+        {
+          "id": "releaseJobs",
+          "query": {
+            "limit": 50
+          },
+          "recordType": "release-job",
+          "source": "record.query"
+        }
+      ],
+      "id": "releases",
+      "kind": "collection",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "Release jobs for digital.modula.builder, read-only. Sign, publish, cancel and resume stay in the publisher console.",
+                "type": "text"
+              },
+              {
+                "binding": "releaseJobs",
+                "children": [
+                  {
+                    "binding": "releaseJobs",
+                    "children": [
+                      {
+                        "binding": "releaseJobs",
+                        "type": "text",
+                        "valuePath": "jobId",
+                        "variant": "title"
+                      },
+                      {
+                        "binding": "releaseJobs",
+                        "type": "text",
+                        "valuePath": "status",
+                        "variant": "subtitle"
+                      },
+                      {
+                        "binding": "releaseJobs",
+                        "type": "text",
+                        "valuePath": "createdAt",
+                        "variant": "subtitle"
+                      }
+                    ],
+                    "type": "recordRow"
+                  }
+                ],
+                "type": "recordList"
+              }
+            ],
+            "text": "Releases",
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "empty": {
+          "text": "No release jobs",
+          "type": "emptyState"
+        },
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "Releases"
+    },
+    {
+      "id": "resources",
+      "kind": "collection",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "What the programme is, who it is for, and how a contribution goes from draft to published.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "The Builder Programme is how contributions reach Modula: modules, games, plugins, extensions, panels and more.",
+                "type": "text"
+              },
+              {
+                "text": "Every contribution goes through Forge — one submission and review pipeline for every type.",
+                "type": "text"
+              },
+              {
+                "text": "The path is: draft → generate → validate → submit for review → security review → content review → approve → signing → publish.",
+                "type": "text"
+              },
+              {
+                "text": "First-party contributions (Andrei / Modula) and third-party contributions (later, when enrolment opens) go through the same pipeline. There is no shortcut around the security review.",
+                "type": "text"
+              },
+              {
+                "text": "Enrolment in the programme is currently closed to third parties. The module shows enrolment status; it never enrols anyone.",
+                "type": "text"
+              }
+            ],
+            "text": "The Builder Programme",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "Modules, games, plugins, extensions, panels — what each type is and how its pipeline differs.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "Module — a managed package in the Product Hub (the pipeline as it exists today).",
+                "type": "text"
+              },
+              {
+                "text": "Game — a Gubic game package. Games go through Forge on the same path as modules; the packaging template and the runtime-adapter check are game-specific.",
+                "type": "text"
+              },
+              {
+                "text": "Plugin — a record-hook plugin. The review checks the hook target exists and the plugin only touches what it declares.",
+                "type": "text"
+              },
+              {
+                "text": "Extension — a browser extension or panel extension. The review checks the extension manifest and host capabilities.",
+                "type": "text"
+              },
+              {
+                "text": "Panel — a Product Hub panel. The review checks the surface and placement.",
+                "type": "text"
+              },
+              {
+                "text": "The review flow is the same for every type. What differs is the packaging template and the type-specific checks — never the pipeline.",
+                "type": "text"
+              }
+            ],
+            "text": "Contribution types",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "The standard checklist every submission is reviewed against before it can be approved.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "- Static scan clean: No eval / new Function / dynamic code execution, no obfuscated payloads, no hidden network calls. (Automated scan — server follow-up; until it exists the reviewer reads the diff.)",
+                "type": "text"
+              },
+              {
+                "text": "- Permissions match what the code does: Every declared permission is actually needed, and the code asks for nothing it did not declare.",
+                "type": "text"
+              },
+              {
+                "text": "- No remote executable code: No code fetched and executed at runtime; all executable code is inside the signed package.",
+                "type": "text"
+              },
+              {
+                "text": "- Source provenance verified: The package hash matches the source repository commit, and the commit is from the claimed publisher.",
+                "type": "text"
+              },
+              {
+                "text": "- No data exfiltration: No user data sent anywhere the manifest does not declare — no credentials, tokens, contacts or content leaving the device undeclared.",
+                "type": "text"
+              },
+              {
+                "text": "- Signing identity correct: The package is signed by the publisher it claims, with an active signing identity.",
+                "type": "text"
+              }
+            ],
+            "text": "Security review checklist",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "Before submitting a draft for review: what must be true.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "- The draft is generated (Forge codegen ran clean) and validated.",
+                "type": "text"
+              },
+              {
+                "text": "- The version is a real semver and the identifier is a lowercase reverse-domain id.",
+                "type": "text"
+              },
+              {
+                "text": "- The permissions list is complete and every permission has a reason.",
+                "type": "text"
+              },
+              {
+                "text": "- The source repository is named and the commit exists.",
+                "type": "text"
+              },
+              {
+                "text": "- The package hash matches the source commit.",
+                "type": "text"
+              },
+              {
+                "text": "- You have read the security review checklist and know what the reviewer will check.",
+                "type": "text"
+              }
+            ],
+            "text": "Submission checklist",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "What happens after approval: the signing ceremony and the publish step — and what this module never does.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "Approval is not publishing. After a draft is approved, it goes to the signing ceremony, then to publish.",
+                "type": "text"
+              },
+              {
+                "text": "This module never holds a signing key and never submits a publish on its own. Publishing stays in the publisher console and the Forge flow, with the signing ceremony in between.",
+                "type": "text"
+              },
+              {
+                "text": "A draft's approval is single-use and bound to the package hash. Change the package and the approval no longer applies — submit again.",
+                "type": "text"
+              },
+              {
+                "text": "Release jobs are visible read-only in this module (Releases screen); sign, publish, cancel and resume stay in the publisher console.",
+                "type": "text"
+              }
+            ],
+            "text": "Publishing and signing",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "What permissions exist, how to declare them, and why every permission needs a reason.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "A permission is something the contribution asks the host for — for example routes:register (register host routes), functions:register (register declarative actions), settings:read (read installation settings), or widgets:register (offer a home-screen widget).",
+                "type": "text"
+              },
+              {
+                "text": "Declare every permission the package needs, and give each one a reason in plain words: what it does and why the contribution cannot work without it. A permission without a reason is not accepted.",
+                "type": "text"
+              },
+              {
+                "text": "The reviewer checks the declared permissions against what the code actually does (security checklist: \"Permissions match what the code does\"). If the code asks for something it did not declare, or declares something it does not need, the review fails.",
+                "type": "text"
+              },
+              {
+                "text": "Keep the list minimal. Ask for the least the contribution needs — a long list with vague reasons is a reason to reject.",
+                "type": "text"
+              }
+            ],
+            "text": "Permissions guide",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "Security review first, then content review, then the decision — how a draft moves through review.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "1. Security review — the reviewer works through the standard checklist (static scan, permissions match, no remote code, provenance, no exfiltration, signing identity). A check the server does not emit yet is answered by hand from the diff, and the notes say so.",
+                "type": "text"
+              },
+              {
+                "text": "2. Permissions — the reviewer reads the declared permissions (each with its reason) and flags any that need justification or look excessive. The permissions-match check cannot pass while flags are open.",
+                "type": "text"
+              },
+              {
+                "text": "3. Content review — what the draft is (type, identifier, version, description), the package hash and template pin, and its review history.",
+                "type": "text"
+              },
+              {
+                "text": "4. Decision — approve (only when the security review reads \"passed\") or reject (a reason is required). The attestation is carried in the approve reason sent to the server.",
+                "type": "text"
+              }
+            ],
+            "text": "Review workflow",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "From approval to published: what must happen, in order.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "- The draft is approved (security review passed, decision recorded).",
+                "type": "text"
+              },
+              {
+                "text": "- The release goes to the signing ceremony. This module never holds a signing key; signing is external.",
+                "type": "text"
+              },
+              {
+                "text": "- The signed release is published in the publisher console.",
+                "type": "text"
+              },
+              {
+                "text": "- The approval is single-use and bound to the package hash. Change the package and the approval no longer applies — submit again.",
+                "type": "text"
+              },
+              {
+                "text": "- The release appears in the Product Hub once the registry syncs it. If it does not appear, check the release job (Releases screen) and the registry entry.",
+                "type": "text"
+              }
+            ],
+            "text": "Publishing checklist",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "Common validation errors and what they mean.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "“Version is not a valid semver” — the version must be three numbers (major.minor.patch), for example 1.0.0. Pre-release tags are not accepted in a draft version.",
+                "type": "text"
+              },
+              {
+                "text": "“Identifier is not a reverse-domain id” — the identifier must be lowercase, dot-separated, and start with a domain you control, for example digital.modula.example. Uppercase letters, spaces and underscores are not allowed.",
+                "type": "text"
+              },
+              {
+                "text": "“A permission is missing a reason” — every declared permission needs a reason. Add the reason in the permissions editor; a blank reason is not accepted.",
+                "type": "text"
+              },
+              {
+                "text": "“Approve requires a completed security review” — the security review must read “passed” before approval. Answer every checklist item; a fail anywhere makes the review failed, and an unanswered item keeps it pending.",
+                "type": "text"
+              },
+              {
+                "text": "“Draft not found” — the draft may have been withdrawn, or the local record points at a draft the server no longer has. The local record is kept; the server row is not deleted by this module.",
+                "type": "text"
+              }
+            ],
+            "text": "Troubleshooting",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "A starter draft — copy the fields into New Submission and fill them in.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "Identifier: digital.modula.example (reverse-domain, lowercase, dot-separated).",
+                "type": "text"
+              },
+              {
+                "text": "Version: 1.0.0 (semver, three numbers).",
+                "type": "text"
+              },
+              {
+                "text": "Type: module (or game, plugin, extension, panel, other).",
+                "type": "text"
+              },
+              {
+                "text": "Description: one or two sentences — what it does and who it is for.",
+                "type": "text"
+              },
+              {
+                "text": "Permissions: one row per permission, each with a reason. For example routes:register — \"Register the module routes.\"",
+                "type": "text"
+              },
+              {
+                "text": "Source repository: the repository the package is built from, for example https://github.com/modula-mod/modula-example.",
+                "type": "text"
+              }
+            ],
+            "text": "Draft template",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "Draft, attestation, template pin, namespace, install code — the words the programme uses.",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "Draft — a Forge submission before it is published: the identifier, version, description, permissions and package, under review.",
+                "type": "text"
+              },
+              {
+                "text": "Attestation — the security review record: the checklist answers, the notes, and who reviewed it. Approving requires a passed attestation.",
+                "type": "text"
+              },
+              {
+                "text": "Template pin — the exact Forge packaging template (and version) the draft was generated with. It pins the build so the same input always produces the same package.",
+                "type": "text"
+              },
+              {
+                "text": "Namespace — a publisher-owned identifier prefix (for example digital.modula). A namespace must be verified before a publisher can publish under it.",
+                "type": "text"
+              },
+              {
+                "text": "Install code — a code that grants an account access to install a product. Revoking a code stops new redemptions; existing grants keep working.",
+                "type": "text"
+              },
+              {
+                "text": "Fork — a new draft made from an existing contribution, clearly attributed to the original. Forking copies the build into your own draft; the original is untouched.",
+                "type": "text"
+              }
+            ],
+            "text": "Glossary",
+            "type": "section"
+          },
+          {
+            "children": [
+              {
+                "text": "The current manifest schema the Builder Module itself follows (v2, Standard 2.1.0).",
+                "type": "text",
+                "variant": "subtitle"
+              },
+              {
+                "text": "The module manifest is version 2, Standard 2.1.0. It accepts manifestVersion 1 or 2; V2 requires standardVersion 2.0.0 or 2.1.0 and sectionVersions covering exactly the 45 Standard 2.0 section names.",
+                "type": "text"
+              },
+              {
+                "text": "The checksum is sha256 over the stable JSON (keys sorted recursively) with integrity.manifestSha256 blanked.",
+                "type": "text"
+              },
+              {
+                "text": "Opening experience (splash, intro, tutorial) is a separate, designed schema that has not landed in the server repo yet. This module does not add opening fields until it does — see docs/contribution-types-and-security-review.md.",
+                "type": "text"
+              }
+            ],
+            "text": "Module manifest reference",
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "empty": {
+          "text": "No resources match",
+          "type": "emptyState"
+        },
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "Resources"
+    },
+    {
+      "bindings": [
+        {
+          "id": "builderSettings",
+          "source": "installation"
+        }
+      ],
+      "id": "settings",
+      "kind": "settings",
+      "root": {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "binding": "builderSettings",
+                    "field": {
+                      "id": "reviewQueuePageSize",
+                      "label": "Review queue page size (5–100)",
+                      "type": "text",
+                      "validation": {
+                        "pattern": "^[0-9]+$"
+                      }
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "builderSettings",
+                    "field": {
+                      "id": "reviewQueueTypeFilter",
+                      "label": "Default filter — contribution type",
+                      "options": [
+                        {
+                          "label": "All types",
+                          "value": "all"
+                        },
+                        {
+                          "label": "Module",
+                          "value": "module"
+                        },
+                        {
+                          "label": "Game",
+                          "value": "game"
+                        },
+                        {
+                          "label": "Plugin",
+                          "value": "plugin"
+                        },
+                        {
+                          "label": "Extension",
+                          "value": "extension"
+                        },
+                        {
+                          "label": "Panel",
+                          "value": "panel"
+                        },
+                        {
+                          "label": "Other",
+                          "value": "other"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "builderSettings",
+                    "field": {
+                      "id": "reviewQueueStatusFilter",
+                      "label": "Default filter — draft status",
+                      "options": [
+                        {
+                          "label": "All statuses",
+                          "value": "all"
+                        },
+                        {
+                          "label": "Draft",
+                          "value": "draft"
+                        },
+                        {
+                          "label": "Generated",
+                          "value": "generated"
+                        },
+                        {
+                          "label": "Validated",
+                          "value": "validated"
+                        },
+                        {
+                          "label": "In review",
+                          "value": "in_review"
+                        },
+                        {
+                          "label": "Approved",
+                          "value": "approved"
+                        },
+                        {
+                          "label": "Published",
+                          "value": "published"
+                        },
+                        {
+                          "label": "Rejected",
+                          "value": "rejected"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "builderSettings",
+                    "field": {
+                      "id": "reviewQueueSubmitterKindFilter",
+                      "label": "Default filter — submitter",
+                      "options": [
+                        {
+                          "label": "All submitters",
+                          "value": "all"
+                        },
+                        {
+                          "label": "First-party",
+                          "value": "firstParty"
+                        },
+                        {
+                          "label": "Third-party",
+                          "value": "thirdParty"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "builderSettings",
+                    "field": {
+                      "id": "reviewQueueSort",
+                      "label": "Default sort",
+                      "options": [
+                        {
+                          "label": "Oldest first",
+                          "value": "oldest"
+                        },
+                        {
+                          "label": "Newest first",
+                          "value": "newest"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  }
+                ],
+                "text": "Review queue",
+                "type": "section"
+              },
+              {
+                "children": [
+                  {
+                    "binding": "builderSettings",
+                    "field": {
+                      "id": "submissionsPageSize",
+                      "label": "Submissions page size (5–100)",
+                      "type": "text",
+                      "validation": {
+                        "pattern": "^[0-9]+$"
+                      }
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "builderSettings",
+                    "field": {
+                      "id": "submissionsSort",
+                      "label": "Default sort",
+                      "options": [
+                        {
+                          "label": "Oldest first",
+                          "value": "oldest"
+                        },
+                        {
+                          "label": "Newest first",
+                          "value": "newest"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  }
+                ],
+                "text": "Submissions",
+                "type": "section"
+              },
+              {
+                "children": [
+                  {
+                    "binding": "builderSettings",
+                    "field": {
+                      "id": "displayDensity",
+                      "label": "How dense the lists render",
+                      "options": [
+                        {
+                          "label": "Comfortable",
+                          "value": "comfortable"
+                        },
+                        {
+                          "label": "Compact",
+                          "value": "compact"
+                        }
+                      ],
+                      "type": "singleSelect"
+                    },
+                    "type": "field"
+                  }
+                ],
+                "text": "Display",
+                "type": "section"
+              },
+              {
+                "children": [
+                  {
+                    "binding": "builderSettings",
+                    "field": {
+                      "id": "showAllEnrolmentStates",
+                      "label": "Show all enrolment states (off: active enrolments only)",
+                      "type": "boolean"
+                    },
+                    "type": "field"
+                  }
+                ],
+                "text": "Enrolment",
+                "type": "section"
+              },
+              {
+                "children": [
+                  {
+                    "text": "Save applies the settings above to this installation.",
+                    "type": "text"
+                  },
+                  {
+                    "action": "saveSettings",
+                    "text": "Save settings",
+                    "type": "button"
+                  }
+                ],
+                "text": "Save",
+                "type": "section"
+              }
+            ],
+            "type": "section"
+          }
+        ],
+        "type": "stack"
+      },
+      "states": {
+        "error": {
+          "text": "Something went wrong",
+          "type": "errorState"
+        },
+        "loading": {
+          "text": "Loading…",
+          "type": "loadingState"
+        }
+      },
+      "title": "Builder settings"
+    }
+  ]
 }

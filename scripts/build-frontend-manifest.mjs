@@ -1,5 +1,6 @@
 /**
- * Build the declarative frontend artifact (`frontend/frontend.manifest.json`).
+ * Build the Builder-specific registry summary
+ * (`frontend/builder-frontend.summary.json`).
  *
  * Imports the compiled data registries (`dist/frontend/app/*` — built by
  * `tsc` first) and the canonical manifest, and emits one deterministic
@@ -10,12 +11,20 @@
  * reproducible and its sha256 (stamped into `modula.product.json`) is
  * stable across builds.
  *
+ * This summary is NOT the MPS frontend artifact: the MPS artifact
+ * (the full MPS shape, bound in `modula.product.json`) lives at the
+ * MPS default path `frontend/frontend.manifest.json` and is emitted
+ * by `scripts/compile-frontend.mjs` through the shared MPS compiler.
+ * This file is a Builder-specific registry summary (moduleId, routes
+ * with screenId/presentation, screens, generator) kept for the
+ * module's own registry checks.
+ *
  * The build script never imports the .tsx screen components (node type
  * stripping cannot import TSX, and the real `@modula/product-ui` is
  * compiler-only — `defineFrontend` throws at runtime); it imports the
  * data registries only. The screens are declared in the compiled
  * frontend (`frontend/index.tsx`, artifact
- * `frontend/compiled-frontend.json`), and
+ * `frontend/frontend.manifest.json`), and
  * `verify-frontend-architecture.mjs` checks that wiring.
  *
  * The artifact mirrors the real `FrontendDefinition` shape: settings is
@@ -91,7 +100,7 @@ const frontendManifest = {
 }
 
 const text = `${JSON.stringify(frontendManifest, null, 2)}\n`
-writeFileSync(join(ROOT, 'frontend/frontend.manifest.json'), text, 'utf8')
+writeFileSync(join(ROOT, 'frontend/builder-frontend.summary.json'), text, 'utf8')
 const sha = createHash('sha256').update(text, 'utf8').digest('hex')
-console.log(`frontend/frontend.manifest.json: ${text.length} bytes, sha256 ${sha}`)
+console.log(`frontend/builder-frontend.summary.json: ${text.length} bytes, sha256 ${sha}`)
 console.log(`  ${frontendManifest.routes.length} routes, ${frontendManifest.screens.length} screens, ${frontendManifest.actions.length} actions`)

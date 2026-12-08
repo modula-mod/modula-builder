@@ -24,6 +24,7 @@ import {BUILDER_SCREENS} from '../frontend/app/screens.js'
 import {BUILDER_ACTIONS} from '../frontend/app/actions.js'
 import {BUILDER_NAVIGATION} from '../frontend/app/navigation.js'
 import {BUILDER_RESOURCES} from '../frontend/lib/resources.js'
+import {BUILDER_BASE} from '../frontend/lib/routes.js'
 import {BUILTIN_PACKAGES} from '../frontend/lib/packages.js'
 import {SECURITY_CHECKLIST} from '../src/types.js'
 
@@ -31,7 +32,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 // Compile fresh: the assertions below read the artifact this run emits.
 execFileSync(process.execPath, ['scripts/compile-frontend.mjs'], {cwd: ROOT, stdio: 'pipe'})
-const compiled = JSON.parse(readFileSync(join(ROOT, 'frontend/compiled-frontend.json'), 'utf8'))
+const compiled = JSON.parse(readFileSync(join(ROOT, 'frontend/frontend.manifest.json'), 'utf8'))
 
 type IrNode = {
   type?: string
@@ -56,6 +57,10 @@ type IrView = {
 }
 type IrAction = {id: string; family: string; functionId?: string; route?: string; recordParam?: string; recordIdBinding?: string; inputBinding?: string; recordType?: string; confirm?: boolean}
 type IrRoute = {path: string; viewId: string; presentation?: string}
+
+// MPS artifact routes are product-local: the registry paths with the
+// host mount prefix (`/module/digital.modula.builder`) stripped.
+const toLocalPath = (path: string): string => (path === BUILDER_BASE ? '/' : path.slice(BUILDER_BASE.length))
 
 const views: IrView[] = compiled.views
 const routes: IrRoute[] = compiled.routes
@@ -112,6 +117,15 @@ describe('compiled frontend shape', () => {
     expect(compiled.hostRuntime).toEqual({versionRange: '>=1.0.0 <2.0.0'})
   })
 
+  it('carries the full MPS artifact identity', () => {
+    expect(compiled.$schema).toBe('https://modula.digital/schemas/product-standard/1.0/frontend.schema.json')
+    expect(compiled.schema).toBe('modula.frontend.1.0')
+    expect(compiled.frontendSchemaVersion).toBe('1.0.0')
+    expect(compiled.mpsVersion).toBe('1.0')
+    expect(compiled.productId).toBe('digital.modula.builder')
+    expect(compiled.releaseVersion).toBe('1.0.0')
+  })
+
   it('has the real defineFrontend shape: settings, capabilities, platforms, accessibility', () => {
     expect(compiled.settings).toEqual({viewId: 'settings'})
     expect(compiled.capabilities).toEqual({required: [], optional: []})
@@ -139,7 +153,7 @@ describe('compiled frontend shape', () => {
     for (const screen of compiledScreens) {
       const route = routes.find((entry) => entry.viewId === screen.id)
       expect(route, `compiled route ${screen.id}`).toBeDefined()
-      expect(route!.path).toBe(screen.path)
+      expect(route!.path).toBe(toLocalPath(screen.path))
       expect(route!.presentation).toBe(
         BUILDER_ROUTES.find((entry) => entry.viewId === screen.id)!.presentation,
       )
@@ -218,8 +232,8 @@ describe('compiled screens', () => {
     const found = types('home')
     expect(found.has('recordList')).toBe(true)
     expect(found.has('recordRow')).toBe(true)
-    expect(found.has('list')).toBe(true)
-    expect(found.has('listRow')).toBe(true)
+    expect(found.has('stack')).toBe(true)
+    expect(found.has('row')).toBe(true)
     expect(found.has('badge')).toBe(true)
     // Title + subtitle Text variants (the real vocabulary's hierarchy).
     const variants = new Set<string>()
@@ -339,12 +353,12 @@ describe('compiled screens', () => {
     for (const pkg of BUILTIN_PACKAGES) expect(packageTitles).toContain(pkg.name)
     const packageRows: IrNode[] = []
     const collect = (node: IrNode): void => {
-      if (node.type === 'listRow') packageRows.push(node)
+      if (node.type === 'row') packageRows.push(node)
       for (const child of node.children ?? []) collect(child)
     }
     collect(view('packages').root)
     expect(packageRows).toHaveLength(14)
-    expect(types('packages').has('list')).toBe(true)
+    expect(types('packages').has('stack')).toBe(true)
     expect(types('resources').has('list')).toBe(false)
   })
 
