@@ -96,16 +96,25 @@ export class DraftStore {
    *  server-side, or a transient error) is skipped and reported in
    *  `failed`, never fatal — one bad row must not hide the rest. */
   async resolveAll(): Promise<{drafts: ForgeDraft[]; failed: string[]}> {
-    const drafts: ForgeDraft[] = []
-    const failed: string[] = []
-    for (const draftId of this.settings.myDraftIds) {
-      try {
-        drafts.push(await this.resolveOne(draftId))
-      } catch {
-        failed.push(draftId)
+    // Bounded concurrency: resolving N drafts one request at a time made
+    // the submissions screen wait N round trips. Order (newest first) and
+    // the failed list are preserved exactly; at most 4 requests in flight
+    // so a long draft list never hammers the API.
+    const ids = this.settings.myDraftIds
+    const results = new Array<ForgeDraft | undefined>(ids.length)
+    const failedAt = new Array<boolean>(ids.length).fill(false)
+    let next = 0
+    const worker = async () => {
+      while (next < ids.length) {
+        const index = next++
+        try { results[index] = await this.resolveOne(ids[index]!) } catch { failedAt[index] = true }
       }
     }
-    return {drafts, failed}
+    await Promise.all(Array.from({length: Math.min(4, ids.length)}, worker))
+    return {
+      drafts: results.filter((draft): draft is ForgeDraft => draft !== undefined),
+      failed: ids.filter((_, index) => failedAt[index]),
+    }
   }
 
   filterByType(drafts: ForgeDraft[], type: ContributionType | 'all'): ForgeDraft[] {
