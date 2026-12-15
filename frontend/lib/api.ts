@@ -30,6 +30,7 @@ import type {
   SecurityReview,
   SubmitterKind,
 } from '../../src/types.js'
+import {forgeTemplateError, SOURCE_REPOSITORY_PATTERN} from './forge-contract.js'
 
 export type ApiErrorCode =
   | 'UNAUTHENTICATED'
@@ -209,25 +210,38 @@ export class BuilderApi {
 
   // ---- Forge drafts (owner) ----
 
-  /** Create a Forge draft for any contribution type. The server's Forge
-   *  create is still module-shaped, so the type-specific `contributionId`
-   *  is sent as `moduleId` and `contributionType` is NOT sent (the server
-   *  does not accept it yet — server follow-up). The caller records the
-   *  type locally in the DraftStore so the UI can filter and group by
-   *  type immediately. */
+  /** Create a Forge draft. The server accepts contributionType and a
+   *  real template, so both are sent — the old client dropped the type,
+   *  which made every game, panel, plugin, extension and tool an old
+   *  module draft on the records template. Fields Forge refuses for the
+   *  type are refused here first, in words, before a request is made. */
   createDraft(
     body: ForgeDraftCreateBody,
     idempotencyKey?: string,
   ): Promise<ForgeDraft> {
+    const templateError = forgeTemplateError(body.contributionType, body.template)
+    if (templateError) throw new Error(templateError)
+    if (body.contributionType !== 'module' && (body.collections?.length || body.functions?.length)) {
+      throw new Error(`Collections and functions belong to a module draft; Forge refuses them on a ${body.contributionType}.`)
+    }
+    if (body.blocks?.length && !(body.contributionType === 'module' && body.template === 'basic')) {
+      throw new Error('Canvas blocks are only accepted on a module on the basic template; nothing is sent rather than discarding them.')
+    }
+    if (body.sourceRepository?.trim() && !SOURCE_REPOSITORY_PATTERN.test(body.sourceRepository.trim())) {
+      throw new Error('Source repository must be a modula-mod slug such as modula-mod/modula-example, not a URL.')
+    }
     const serverBody = {
       moduleId: body.contributionId,
       version: body.version,
       name: body.name,
       description: body.description,
+      contributionType: body.contributionType,
+      template: body.template,
+      blocks: body.blocks,
       permissions: body.permissions,
       collections: body.collections,
       functions: body.functions,
-      sourceRepository: body.sourceRepository,
+      sourceRepository: body.sourceRepository?.trim() || undefined,
     }
     return this.request<ForgeDraft>('POST', '/v1/forge/drafts', {
       body: serverBody,

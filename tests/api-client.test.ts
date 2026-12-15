@@ -92,7 +92,7 @@ describe('BuilderApi', () => {
     }
   })
 
-  it('maps the contribution id onto moduleId and does not send contributionType', async () => {
+  it('sends the type and a real template, mapping the id onto moduleId', async () => {
     const {host, calls} = stubHost(() => ok(DRAFT))
     const api = new BuilderApi(host)
     const created = await api.createDraft({
@@ -102,13 +102,25 @@ describe('BuilderApi', () => {
       name: 'Moliboo Hop',
       description: 'Hop.',
       permissions: [],
+      template: 'arcade',
     })
     expect(created.draftId).toBe(DRAFT.draftId)
     expect(calls).toHaveLength(1)
     expect(calls[0]!.body).toMatchObject({moduleId: 'digital.modula.games.moliboo-hop'})
-    expect(calls[0]!.body).not.toHaveProperty('contributionType')
+    expect(calls[0]!.body).toMatchObject({contributionType: 'game', template: 'arcade'})
     expect(calls[0]!.body).not.toHaveProperty('contributionId')
     expect(calls[0]!.headers['Idempotency-Key']).toBeTruthy()
+  })
+
+  it('refuses a draft Forge would refuse, before any request', () => {
+    const {host, calls} = stubHost(() => ok(DRAFT))
+    const api = new BuilderApi(host)
+    const base = {contributionId: 'digital.modula.example', version: '1.0.0', name: 'X', description: 'X.', permissions: []}
+    expect(() => api.createDraft({...base, contributionType: 'game'})).toThrow(/arcade, puzzle/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'forge-module-1.0'})).toThrow(/is not a module template/)
+    expect(() => api.createDraft({...base, contributionType: 'panel', template: 'utility', collections: [{id: 'a', title: 'A'}]})).toThrow(/belong to a module/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'basic', sourceRepository: 'https://github.com/modula-mod/x'})).toThrow(/not a URL/)
+    expect(calls).toHaveLength(0)
   })
 
   it('filters the review queue by contribution type and submitter kind, client-side', async () => {

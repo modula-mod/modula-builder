@@ -31,7 +31,7 @@ const CONTRIBUTION_TYPE_OPTIONS = [
   {value: 'plugin', label: 'Plugin'},
   {value: 'extension', label: 'Extension'},
   {value: 'panel', label: 'Panel'},
-  {value: 'other', label: 'Other'},
+  {value: 'tool', label: 'Tool'},
 ]
 
 const STATUS_OPTIONS = [

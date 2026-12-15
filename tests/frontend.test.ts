@@ -102,7 +102,7 @@ describe('frontend registries', () => {
 describe('contribution types and the security checklist', () => {
   it('has six contribution types, module first', () => {
     expect(CONTRIBUTION_TYPES.map((entry) => entry.type)).toEqual([
-      'module', 'game', 'plugin', 'extension', 'panel', 'other',
+      'module', 'game', 'plugin', 'extension', 'panel', 'tool',
     ])
     expect(CONTRIBUTION_TYPES[1]!.idLabel).toBe('Game ID')
   })
@@ -155,9 +155,10 @@ describe('new submission validation', () => {
     expect(isValidReverseDomainId('')).toBe(false)
   })
 
-  it('accepts an empty source repository and an https URL, nothing else', () => {
+  it('accepts an empty source repository and a modula-mod slug, never a URL', () => {
     expect(isValidSourceRepository('')).toBe(true)
-    expect(isValidSourceRepository('https://github.com/modula-mod/modula-example')).toBe(true)
+    expect(isValidSourceRepository('modula-mod/modula-example')).toBe(true)
+    expect(isValidSourceRepository('https://github.com/modula-mod/modula-example')).toBe(false)
     expect(isValidSourceRepository('http://github.com/modula-mod/modula-example')).toBe(false)
     expect(isValidSourceRepository('not-a-url')).toBe(false)
   })
@@ -181,6 +182,8 @@ describe('new submission validation', () => {
       'Permission “routes:register” needs a reason.',
     )
     expect(validateNewSubmissionForm({...valid, name: ''})).toContain('Name is required.')
+    expect(validateNewSubmissionForm({...valid, template: 'arcade'}).join(' ')).toContain('is not a module template')
+    expect(validateNewSubmissionForm({...valid, contributionType: 'game', template: 'arcade', collectionsText: 'notes'}).join(' ')).toContain('belong to a module')
   })
 
   it('parses newline-separated collections and functions', () => {

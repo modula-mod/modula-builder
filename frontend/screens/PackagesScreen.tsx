@@ -32,7 +32,7 @@ export function PackagesScreen() {
         </Text>
       </Section>
       <Section title="UI blocks">
-        <Text>The everyday building blocks: headings, text, buttons, images, lists and cards. For: module, game, plugin, extension, panel, other.</Text>
+        <Text>The everyday building blocks: headings, text, buttons, images, lists and cards. For: module, game, plugin, extension, panel, tool.</Text>
         <Stack>
           <Row>
             <Text variant="title">Section heading</Text>
@@ -78,7 +78,7 @@ export function PackagesScreen() {
         </Stack>
       </Section>
       <Section title="Forms & chat">
-        <Text>Input and conversation: forms to fill in and a chat panel. For: module, panel, extension, other.</Text>
+        <Text>Input and conversation: forms to fill in and a chat panel. For: module, panel, extension.</Text>
         <Stack>
           <Row>
             <Text variant="title">Form</Text>
@@ -91,7 +91,7 @@ export function PackagesScreen() {
         </Stack>
       </Section>
       <Section title="Panel kit">
-        <Text>Panels and dashboards: stats, lists and cards for a panel surface. For: panel, module, other.</Text>
+        <Text>Panels and dashboards: stats, lists and cards for a panel surface. For: panel, module.</Text>
         <Stack>
           <Row>
             <Text variant="title">Stats row</Text>

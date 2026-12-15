@@ -144,10 +144,11 @@ export const BUILDER_RESOURCES: BuilderResource[] = [
     body: [
       'Identifier: digital.modula.example (reverse-domain, lowercase, dot-separated).',
       'Version: 1.0.0 (semver, three numbers).',
-      'Type: module (or game, plugin, extension, panel, other).',
+      'Type: module, panel, game, plugin, extension or tool. There is no other, and a tab or widget is a surface a module declares, not a bare product.',
+      'Template: a real Forge template for the type — module basic, records, dashboard, document or intelligence; the canvas generates basic only.',
       'Description: one or two sentences — what it does and who it is for.',
       'Permissions: one row per permission, each with a reason. For example routes:register — "Register the module routes."',
-      'Source repository: the repository the package is built from, for example https://github.com/modula-mod/modula-example.',
+      'Source repository: the repository the package is built from, as a slug, for example modula-mod/modula-example, never a URL.',
     ].join('\n'),
   },
   {

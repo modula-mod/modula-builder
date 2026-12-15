@@ -8,14 +8,14 @@
  * type picker drives the palette and the packaging template the draft
  * will use.
  *
- * A project becomes a Forge draft through `projectToDraftBody`: the
- * identity (type, id, version, name, description) plus a description
- * line summarising the blocks. The blocks themselves stay in the
- * project — the packaging of blocks into a real package is a server
- * follow-up (the Forge packaging template for builder projects does
- * not exist yet), so the draft is the submission and the project is
- * the working copy.
+ * A project becomes a Forge draft through `projectToDraftBody` only
+ * where Forge can really generate the canvas: a module on the basic
+ * template, blocks preserved. Every other type and template is a
+ * preview until Builder collects its typed specification, and the
+ * refusal says exactly what is missing.
  */
+import {FORGE_MODULE_BLOCK_KINDS, FORGE_MODULE_BLOCK_LIMIT, FORGE_TEMPLATES_BY_TYPE, FORGE_TYPED_SPEC_NEEDED, forgeTemplateError} from './forge-contract.js'
+import {isValidReverseDomainId} from './new-submission.js'
 import type {
   AiBuildPlan,
   BuilderBlock,
@@ -34,15 +34,15 @@ export type BlockKindEntry = {
 }
 
 export const BLOCK_KINDS: BlockKindEntry[] = [
-  {kind: 'heading', label: 'Heading', description: 'A title for a section.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'other']},
-  {kind: 'text', label: 'Text', description: 'A paragraph of text.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'other']},
-  {kind: 'button', label: 'Button', description: 'An action the user taps.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'other']},
-  {kind: 'image', label: 'Image', description: 'An image with a caption.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'other']},
-  {kind: 'list', label: 'List', description: 'A list of items, one per line.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'other']},
-  {kind: 'card', label: 'Card', description: 'A card with a title and a body.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'other']},
-  {kind: 'form', label: 'Form', description: 'A form with fields the user fills in.', types: ['module', 'panel', 'extension', 'other']},
-  {kind: 'stats', label: 'Stats', description: 'A row of numbers (counts, totals).', types: ['module', 'game', 'panel', 'other']},
-  {kind: 'chat', label: 'Chat', description: 'A conversation panel.', types: ['module', 'panel', 'other']},
+  {kind: 'heading', label: 'Heading', description: 'A title for a section.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'tool']},
+  {kind: 'text', label: 'Text', description: 'A paragraph of text.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'tool']},
+  {kind: 'button', label: 'Button', description: 'An action the user taps.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'tool']},
+  {kind: 'image', label: 'Image', description: 'An image with a caption.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'tool']},
+  {kind: 'list', label: 'List', description: 'A list of items, one per line.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'tool']},
+  {kind: 'card', label: 'Card', description: 'A card with a title and a body.', types: ['module', 'game', 'plugin', 'extension', 'panel', 'tool']},
+  {kind: 'form', label: 'Form', description: 'A form with fields the user fills in.', types: ['module', 'panel', 'extension']},
+  {kind: 'stats', label: 'Stats', description: 'A row of numbers (counts, totals).', types: ['module', 'game', 'panel']},
+  {kind: 'chat', label: 'Chat', description: 'A conversation panel.', types: ['module', 'panel']},
   {kind: 'game-canvas', label: 'Game canvas', description: 'The play area of a game.', types: ['game']},
   {kind: 'leaderboard', label: 'Leaderboard', description: 'A ranked list of players and scores.', types: ['game']},
 ]
@@ -52,22 +52,28 @@ export function paletteForType(type: ContributionType): BlockKindEntry[] {
   return BLOCK_KINDS.filter((entry) => entry.types.includes(type))
 }
 
-/** The packaging template the type picker drives. The template is
- *  recorded on the project and shown on the builder; the server
- *  applies it when the draft is generated (the Forge packaging
- *  template for builder projects does not exist yet — until it does,
- *  the template is a declaration, not an applied build). */
-export const PACKAGING_TEMPLATES: {type: ContributionType; templateId: string; label: string; description: string}[] = [
-  {type: 'module', templateId: 'forge-module-1.0', label: 'Module template', description: 'A module package: manifest, frontend, functions, settings.'},
-  {type: 'game', templateId: 'forge-game-1.0', label: 'Game template', description: 'A game package: manifest, game canvas, leaderboard, settings.'},
-  {type: 'plugin', templateId: 'forge-plugin-1.0', label: 'Plugin template', description: 'A plugin package: manifest, hooks, functions.'},
-  {type: 'extension', templateId: 'forge-extension-1.0', label: 'Extension template', description: 'An extension package: manifest, host surface, functions.'},
-  {type: 'panel', templateId: 'forge-panel-1.0', label: 'Panel template', description: 'A panel package: manifest, panel surface, widgets.'},
-  {type: 'other', templateId: 'forge-other-1.0', label: 'Other template', description: 'A generic package: manifest and frontend.'},
-]
-
-export function packagingTemplateForType(type: ContributionType): {templateId: string; label: string; description: string} {
-  return PACKAGING_TEMPLATES.find((entry) => entry.type === type) ?? PACKAGING_TEMPLATES[PACKAGING_TEMPLATES.length - 1]!
+/** The real Forge generator templates for a type. There is no single
+ *  packaging template per type and no invented "forge-module-1.0": a
+ *  module alone has five, and the canvas can generate exactly one of
+ *  them (basic). `canvasTemplate` says so plainly. */
+export function packagingTemplateForType(type: ContributionType): {
+  type: ContributionType
+  templates: readonly string[]
+  canvasTemplate: string | undefined
+  label: string
+  description: string
+} {
+  const templates = FORGE_TEMPLATES_BY_TYPE[type]
+  return {
+    type,
+    templates,
+    canvasTemplate: type === 'module' ? 'basic' : undefined,
+    label: `${type} templates`,
+    description:
+      type === 'module'
+        ? `Forge module templates: ${templates.join(', ')}. The canvas generates basic; the rest need ${FORGE_TYPED_SPEC_NEEDED.module}.`
+        : `Forge ${type} templates: ${templates.join(', ')}. The canvas is a preview here — a draft needs ${FORGE_TYPED_SPEC_NEEDED[type]}.`,
+  }
 }
 
 /** The type-specific checks: what a build of this type must contain
@@ -89,7 +95,7 @@ export const TYPE_REQUIREMENTS: {type: ContributionType; requiredKinds: BuilderB
   {type: 'module', requiredKinds: [], anyOfKinds: [], message: ''},
   {type: 'plugin', requiredKinds: [], anyOfKinds: [], message: ''},
   {type: 'panel', requiredKinds: [], anyOfKinds: [], message: ''},
-  {type: 'other', requiredKinds: [], anyOfKinds: [], message: ''},
+  {type: 'tool', requiredKinds: [], anyOfKinds: [], message: ''},
 ]
 
 /** The default properties for a new block of a kind. */
@@ -110,13 +116,13 @@ export function defaultBlockProps(kind: BuilderBlockKind): Record<string, string
     case 'form':
       return {fields: 'Name\nEmail'}
     case 'stats':
-      return {items: 'Users: 0\nGames: 0'}
+      return {items: ''}
     case 'chat':
       return {placeholder: 'Say something…'}
     case 'game-canvas':
       return {title: 'Play'}
     case 'leaderboard':
-      return {items: 'Player one: 0'}
+      return {items: ''}
   }
 }
 
@@ -141,6 +147,7 @@ export function createProject(
     contributionId,
     version,
     description: '',
+    template: contributionType === 'module' ? 'basic' : undefined,
     blocks: [],
     createdAt: now,
     updatedAt: now,
@@ -192,6 +199,7 @@ export function setProjectType(project: BuilderProject, contributionType: Contri
   return {
     ...project,
     contributionType,
+    template: contributionType === 'module' ? 'basic' : undefined,
     blocks: project.blocks.filter((block) => allowed.has(block.kind)),
     updatedAt: new Date().toISOString(),
   }
@@ -200,7 +208,16 @@ export function setProjectType(project: BuilderProject, contributionType: Contri
 export function validateBuilderProject(project: BuilderProject): string[] {
   const errors: string[] = []
   if (!project.name.trim()) errors.push('The project needs a name.')
+  else if (project.name.trim().length > 120) errors.push('The name is longer than 120 characters — Forge will refuse it. Shorten the name.')
+  if (project.description.trim().length > 1000) errors.push('The description is longer than 1,000 characters — Forge will refuse it. Shorten the description.')
   if (!project.contributionId.trim()) errors.push('The project needs an identifier.')
+  else if (!isValidReverseDomainId(project.contributionId)) {
+    errors.push('The identifier is not a reverse-domain id (lowercase, dot-separated, for example digital.modula.example).')
+  }
+  if (project.template !== undefined) {
+    const templateError = forgeTemplateError(project.contributionType, project.template)
+    if (templateError) errors.push(templateError)
+  }
   if (!/^\d+\.\d+\.\d+$/.test(project.version.trim())) errors.push('Version is not a valid semver (three numbers, for example 1.0.0).')
   if (project.blocks.length === 0) errors.push('The canvas is empty — add a block from the palette, or ask the AI chat to build one.')
   const requirement = TYPE_REQUIREMENTS.find((entry) => entry.type === project.contributionType)
@@ -216,14 +233,69 @@ export function validateBuilderProject(project: BuilderProject): string[] {
     if (!paletteForType(project.contributionType).some((entry) => entry.kind === block.kind)) {
       errors.push(`Block “${block.label}” is not available for a ${project.contributionType}.`)
     }
+    // Accessibility is part of the block, not a polish step: a screen
+    // reader needs the words every sighted person gets from the layout.
+    const prop = (key: string) => (block.props[key] ?? '').trim()
+    if ((block.kind === 'heading' || block.kind === 'text') && !prop('text')) {
+      errors.push(`Block “${block.label}” has no text. Write the words, or remove the block.`)
+    }
+    if (block.kind === 'button' && !prop('label')) {
+      errors.push(`Block “${block.label}” is a button with no label. Name what tapping it does.`)
+    }
+    if (block.kind === 'image' && !prop('caption')) {
+      errors.push(`Block “${block.label}” is an image with no caption. Describe the image for people who cannot see it.`)
+    }
+    if (block.kind === 'list' && !prop('items')) {
+      errors.push(`Block “${block.label}” is an empty list. Add an item, or remove the block.`)
+    }
+    if (block.kind === 'form') {
+      const fields = prop('fields').split('\n').map((field) => field.trim()).filter(Boolean)
+      if (fields.length === 0) errors.push(`Block “${block.label}” is a form with no fields. Name a field, or remove the block.`)
+      else if (new Set(fields.map((field) => field.toLowerCase())).size !== fields.length) {
+        errors.push(`Block “${block.label}” repeats a field name. Every field needs its own label.`)
+      }
+    }
   }
   return errors
 }
 
-/** A project becomes a Forge draft: the identity plus a description
- *  line summarising the blocks. The blocks stay in the project — the
- *  packaging of blocks into a real package is a server follow-up. */
+/** Whether this canvas can really become a Forge draft, and if not, why
+ *  in words a person can act on. Only a module on the basic template
+ *  carries blocks (six kinds, at most 24). Everything else is generated
+ *  from a typed specification Builder does not collect yet — the old
+ *  code sent a description line and threw the blocks away, for every
+ *  type, and called that a submission. */
+export function forgeDraftReadiness(project: BuilderProject): string[] {
+  const errors = validateBuilderProject(project)
+  const templateError = forgeTemplateError(project.contributionType, project.template)
+  if (templateError && !errors.includes(templateError)) errors.push(templateError)
+  if (project.contributionType !== 'module' || project.template !== 'basic') {
+    errors.push(
+      `The canvas is a preview for a ${project.contributionType}${project.template ? ` on the ${project.template} template` : ''}: ` +
+        `Forge generates it from ${FORGE_TYPED_SPEC_NEEDED[project.contributionType]}, which Builder does not collect yet. ` +
+        'Nothing is sent, so no work is silently discarded.',
+    )
+    return errors
+  }
+  const outside = [...new Set(project.blocks.map((block) => block.kind).filter((kind) => !(FORGE_MODULE_BLOCK_KINDS as readonly string[]).includes(kind)))]
+  if (outside.length > 0) {
+    errors.push(
+      `The basic module template cannot generate ${outside.join(', ')} blocks. ` +
+        `Its palette is ${FORGE_MODULE_BLOCK_KINDS.join(', ')} — remove those blocks, or keep the canvas as a preview.`,
+    )
+  }
+  if (project.blocks.length > FORGE_MODULE_BLOCK_LIMIT) {
+    errors.push(`The basic module template accepts at most ${FORGE_MODULE_BLOCK_LIMIT} blocks; this canvas has ${project.blocks.length}. Remove ${project.blocks.length - FORGE_MODULE_BLOCK_LIMIT}.`)
+  }
+  return errors
+}
+
+/** A project becomes a Forge draft, blocks and all — or it refuses in
+ *  words. See forgeDraftReadiness: a module on basic is the one canvas
+ *  Forge can generate today. */
 export function projectToDraftBody(project: BuilderProject): ForgeDraftCreateBody {
+  const errors = forgeDraftReadiness(project)
+  if (errors.length > 0) throw new Error(errors.join(' '))
   const blockSummary = project.blocks.map((block) => block.label).join(', ')
   return {
     contributionType: project.contributionType,
@@ -234,6 +306,8 @@ export function projectToDraftBody(project: BuilderProject): ForgeDraftCreateBod
       project.description.trim() ||
       `Built with the visual builder: ${project.blocks.length} block${project.blocks.length === 1 ? '' : 's'} (${blockSummary}).`,
     permissions: [],
+    template: 'basic',
+    blocks: project.blocks.map((block) => ({kind: block.kind, label: block.label, props: {...block.props}})),
   }
 }
 

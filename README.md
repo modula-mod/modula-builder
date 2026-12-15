@@ -6,11 +6,21 @@ enrolment status, publishers, releases and builder resources.
 
 ## What it is
 
-Forge is the universal submission/review pipeline for **all** contribution
-types — modules, games, plugins, extensions, panels and more — not just
-modules. Games go through Forge on the same path as modules (this resolves
-the Forge↔Gubic gap from the 2026-12-04 linkage audit). The Builder Module
-is the programme's UI for that pipeline.
+Forge is the submission/review pipeline for the types its route accepts —
+module, panel, game, plugin, extension and tool. There is no "other", and
+a tab or widget is a surface a module declares, not a bare product. The
+real generator templates, block palette and refusals live in
+`frontend/lib/forge-contract.ts`, copied from the server. The canvas is a
+preview: its blocks really generate only a module on the basic template,
+and every other type is refused in words until Builder collects its typed
+specification. The released frontend stays declarative MPS; no host
+executes React Native contribution source today.
+
+**Builder is not working, hosted or downloadable.** The compiled screens
+bind to record types nothing writes and functions no host executes, the
+canvas and chat need host capabilities, and the source commit is unbound.
+The screens now say that where a person would otherwise believe a list or
+a create button.
 
 The review flow has three stages, in order:
 

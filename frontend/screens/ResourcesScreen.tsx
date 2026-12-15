@@ -107,10 +107,11 @@ export function ResourcesScreen() {
         <Text variant="subtitle">{"A starter draft — copy the fields into New Submission and fill them in."}</Text>
         <Text>{"Identifier: digital.modula.example (reverse-domain, lowercase, dot-separated)."}</Text>
         <Text>{"Version: 1.0.0 (semver, three numbers)."}</Text>
-        <Text>{"Type: module (or game, plugin, extension, panel, other)."}</Text>
+        <Text>{"Type: module, panel, game, plugin, extension or tool. There is no other, and a tab or widget is a surface a module declares, not a bare product."}</Text>
+        <Text>{"Template: a real Forge template for the type — module basic, records, dashboard, document or intelligence; the canvas generates basic only."}</Text>
         <Text>{"Description: one or two sentences — what it does and who it is for."}</Text>
         <Text>{"Permissions: one row per permission, each with a reason. For example routes:register — \"Register the module routes.\""}</Text>
-        <Text>{"Source repository: the repository the package is built from, for example https://github.com/modula-mod/modula-example."}</Text>
+        <Text>{"Source repository: the repository the package is built from, as a slug, for example modula-mod/modula-example, never a URL."}</Text>
       </Section>
       <Section title="Glossary">
         <Text variant="subtitle">{"Draft, attestation, template pin, namespace, install code — the words the programme uses."}</Text>

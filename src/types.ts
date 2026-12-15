@@ -16,11 +16,12 @@
  * - Forge is the universal submission/review pipeline for ALL contribution
  *   types (modules, games, plugins, extensions, panels, and more) — not
  *   module-only. A draft therefore carries a `contributionType` and a
- *   type-specific `contributionId`. The server's Forge is still
- *   module-shaped today (it accepts `moduleId`); the API client maps
- *   `contributionId` onto `moduleId` and the module records the type
- *   locally until the server accepts `contributionType` (server follow-up,
- *   see docs/contribution-types-and-security-review.md).
+ *   type-specific `contributionId`. The server accepts
+ *   `contributionType` (module, panel, game, plugin, extension, tool —
+ *   there is no "other") plus a real generator `template`; the API
+ *   client maps `contributionId` onto the server's `moduleId` field and
+ *   sends the type and template with it (see
+ *   frontend/lib/forge-contract.ts).
  * - Every third-party submission MUST pass a security / malicious-code
  *   review, as a first-class step before any approval. A draft therefore
  *   carries a `securityReview` attestation, and approving a review
@@ -60,7 +61,7 @@ export type ContributionType =
   | 'plugin'
   | 'extension'
   | 'panel'
-  | 'other'
+  | 'tool'
 
 export const CONTRIBUTION_TYPES: {type: ContributionType; label: string; idLabel: string}[] = [
   {type: 'module', label: 'Module', idLabel: 'Module ID'},
@@ -68,11 +69,11 @@ export const CONTRIBUTION_TYPES: {type: ContributionType; label: string; idLabel
   {type: 'plugin', label: 'Plugin', idLabel: 'Plugin ID'},
   {type: 'extension', label: 'Extension', idLabel: 'Extension ID'},
   {type: 'panel', label: 'Panel', idLabel: 'Panel ID'},
-  {type: 'other', label: 'Other', idLabel: 'Contribution ID'},
+  {type: 'tool', label: 'Tool', idLabel: 'Tool ID'},
 ]
 
 export function contributionLabel(type: ContributionType): string {
-  return CONTRIBUTION_TYPES.find((entry) => entry.type === type)?.label ?? 'Other'
+  return CONTRIBUTION_TYPES.find((entry) => entry.type === type)?.label ?? type
 }
 
 /** Who submitted a draft. First-party is Andrei / Modula; third-party is
@@ -204,9 +205,8 @@ export type ForgeDraft = {
 }
 
 /** What the NewSubmission form collects. The API client maps
- *  `contributionId` onto the server's `moduleId` field (the server's
- *  Forge create is still module-shaped) and records `contributionType`
- *  locally in the DraftStore until the server accepts it. */
+ *  `contributionId` onto the server's `moduleId` field and sends
+ *  `contributionType` and `template` as the Forge route accepts them. */
 export type ForgeDraftCreateBody = {
   contributionType: ContributionType
   contributionId: string
@@ -214,6 +214,13 @@ export type ForgeDraftCreateBody = {
   name: string
   description: string
   permissions: DraftPermission[]
+  /** The real Forge generator template for the type (see
+   *  frontend/lib/forge-contract.ts). Required by the server whenever a
+   *  draft names its contribution type. */
+  template?: string
+  /** Canvas blocks, preserved. Forge accepts them only on a module on
+   *  the basic template, at most 24, in its six-kind palette. */
+  blocks?: {kind: string; label: string; props: Record<string, string>}[]
   collections?: {id: string; title: string}[]
   functions?: {
     id: string
@@ -365,11 +372,10 @@ export const DEFAULT_BUILDER_SETTINGS: BuilderSettings = {
  *
  * A BuilderProject is the working copy of a contribution being composed
  * in the visual builder: a contribution type, an identity (id, version,
- * name), and an ordered list of blocks on the canvas. The project is
- * local until it is submitted as a Forge draft (see
- * `frontend/lib/builder.ts` `projectToDraftBody`); the packaging of
- * blocks into a real package is a server follow-up (the Forge packaging
- * template for builder projects does not exist yet).
+ * name), and an ordered list of blocks on the canvas. The canvas is a
+ * preview: its blocks really carry into a Forge draft only for a module
+ * on the basic template, and `projectToDraftBody` refuses the rest in
+ * words instead of discarding the blocks.
  *
  * The AI chat generates a plan (AiBuildPlan) — a summary and the blocks
  * it proposes — which the builder appends to the canvas for refinement
@@ -412,6 +418,10 @@ export type BuilderProject = {
   contributionId: string
   version: string
   description: string
+  /** The chosen Forge template. A new module starts on basic, the one
+   *  template the canvas can really generate; other types start
+   *  unchosen, because Forge will not guess and neither will Builder. */
+  template?: string | undefined
   blocks: BuilderBlock[]
   /** Fork attribution, when this project was forked from another contribution. */
   forkedFrom?: {contributionType: ContributionType; contributionId: string; name?: string} | undefined

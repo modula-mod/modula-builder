@@ -9,10 +9,12 @@
  * server-side validation of the submitted form draft.
  */
 import type {ContributionType, DraftPermission} from '../../src/types.js'
+import {forgeTemplateError, SOURCE_REPOSITORY_PATTERN} from './forge-contract.js'
 
 export type NewSubmissionForm = {
   step: number
   contributionType: ContributionType
+  template: string
   contributionId: string
   version: string
   name: string
@@ -57,15 +59,13 @@ export function isValidReverseDomainId(id: string): boolean {
   return new RegExp(`^${segment}(\\.${segment})+$`).test(id.trim())
 }
 
-/** The source repository is optional; when given it must be an https URL. */
-export function isValidSourceRepository(url: string): boolean {
-  const trimmed = url.trim()
-  if (!trimmed) return true
-  try {
-    return new URL(trimmed).protocol === 'https:'
-  } catch {
-    return false
-  }
+/** The source repository is optional; when given it is a modula-mod
+ *  slug, never a URL — that is the Forge route pattern, so an https
+ *  address this form used to demand was refused by the server every
+ *  time. */
+export function isValidSourceRepository(value: string): boolean {
+  const trimmed = value.trim()
+  return !trimmed || SOURCE_REPOSITORY_PATTERN.test(trimmed)
 }
 
 export function validateNewSubmissionForm(form: NewSubmissionForm): string[] {
@@ -78,11 +78,19 @@ export function validateNewSubmissionForm(form: NewSubmissionForm): string[] {
   }
   if (!isValidSemver(form.version)) errors.push('Version is not a valid semver (three numbers, for example 1.0.0).')
   if (!isValidSourceRepository(form.sourceRepository)) {
-    errors.push('Source repository must be an https URL, or left blank.')
+    errors.push('Source repository must be a modula-mod slug such as modula-mod/modula-example, not a URL, or left blank.')
+  }
+  const templateError = forgeTemplateError(form.contributionType, form.template)
+  if (templateError) errors.push(templateError)
+  if (form.name.trim().length > 120) errors.push('The name is longer than 120 characters — Forge will refuse it.')
+  if (form.description.trim().length > 1000) errors.push('The description is longer than 1,000 characters — Forge will refuse it.')
+  if (form.contributionType !== 'module' && (form.collectionsText.trim() || form.functionsText.trim())) {
+    errors.push(`Collections and functions belong to a module draft; Forge refuses them on a ${form.contributionType}. Clear those fields.`)
   }
   for (const entry of form.permissions) {
     if (!entry.permission.trim()) errors.push('A permission row has no permission.')
     else if (!entry.reason.trim()) errors.push(`Permission “${entry.permission}” needs a reason.`)
+    else if (entry.reason.trim().length < 4) errors.push(`Permission “${entry.permission}” needs a real reason, not a word or two.`)
   }
   return errors
 }
@@ -90,6 +98,7 @@ export function validateNewSubmissionForm(form: NewSubmissionForm): string[] {
 export const EMPTY_FORM: NewSubmissionForm = {
   step: 1,
   contributionType: 'module',
+  template: 'basic',
   contributionId: '',
   version: '1.0.0',
   name: '',
