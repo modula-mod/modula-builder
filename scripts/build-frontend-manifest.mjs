@@ -2,7 +2,7 @@
  * Build the Builder-specific registry summary
  * (`frontend/builder-frontend.summary.json`).
  *
- * Imports the compiled data registries (`dist/frontend/app/*` — built by
+ * Imports the compiled data registries (`.build/frontend/app/*` — built by
  * `tsc` first) and the canonical manifest, and emits one deterministic
  * declarative artifact: the entry screen, the routes, the screens, the
  * actions, the navigation, the settings, the capabilities, the platform
@@ -34,7 +34,7 @@
  * established field names (`screenId`, `presentation: 'push'` as the
  * default) so the artifact format is stable across the migration.
  *
- * Usage: `node scripts/build-frontend-manifest.mjs` (after `tsc -p tsconfig.json`)
+ * Usage: `node scripts/build-frontend-manifest.mjs` (after `tsc -p tsconfig.frontend-build.json`)
  */
 import {createHash} from 'node:crypto'
 import {readFileSync, writeFileSync} from 'node:fs'
@@ -43,10 +43,10 @@ import {fileURLToPath} from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
-const {BUILDER_ROUTES, BUILDER_ENTRY_SCREEN} = await import('../dist/frontend/app/routes.js')
-const {BUILDER_SCREENS} = await import('../dist/frontend/app/screens.js')
-const {BUILDER_ACTIONS} = await import('../dist/frontend/app/actions.js')
-const {BUILDER_NAVIGATION} = await import('../dist/frontend/app/navigation.js')
+const {BUILDER_ROUTES, BUILDER_ENTRY_SCREEN} = await import('../.build/frontend/app/routes.js')
+const {BUILDER_SCREENS} = await import('../.build/frontend/app/screens.js')
+const {BUILDER_ACTIONS} = await import('../.build/frontend/app/actions.js')
+const {BUILDER_NAVIGATION} = await import('../.build/frontend/app/navigation.js')
 const manifest = JSON.parse(readFileSync(join(ROOT, 'module.manifest.json'), 'utf8'))
 
 const frontendManifest = {

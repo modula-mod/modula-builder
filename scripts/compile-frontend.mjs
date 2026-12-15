@@ -38,7 +38,7 @@
  * `scripts/build-frontend-manifest.mjs` into
  * `frontend/builder-frontend.summary.json`.
  *
- * Usage: `node scripts/compile-frontend.mjs` (after `tsc -p tsconfig.json`,
+ * Usage: `node scripts/compile-frontend.mjs` (after `tsc -p tsconfig.frontend-build.json`,
  * so the `.tsx` sources are known to typecheck first)
  */
 import {dirname, join} from 'node:path'
