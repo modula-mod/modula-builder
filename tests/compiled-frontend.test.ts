@@ -311,7 +311,7 @@ describe('compiled screens', () => {
     expect(form.bindings![0]).toMatchObject({id: 'newSubmission', source: 'installation'})
     const fieldIds = fields('new-submission').map((field) => field.id)
     expect(fieldIds).toEqual([
-      'contributionType', 'template', 'name', 'description', 'contributionId', 'version',
+      'contributionType', 'template', 'surface', 'name', 'description', 'contributionId', 'version',
       'sourceRepository', 'collections', 'functions', 'permissions',
     ])
     const byId = new Map(fields('new-submission').map((field) => [field.id, field.type]))

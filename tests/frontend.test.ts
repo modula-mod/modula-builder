@@ -184,6 +184,20 @@ describe('new submission validation', () => {
     expect(validateNewSubmissionForm({...valid, name: ''})).toContain('Name is required.')
     expect(validateNewSubmissionForm({...valid, template: 'arcade'}).join(' ')).toContain('is not a module template')
     expect(validateNewSubmissionForm({...valid, contributionType: 'game', template: 'arcade', collectionsText: 'notes'}).join(' ')).toContain('belong to a module')
+    // Ungeneratable drafts are refused in words, not passed to Forge.
+    const bare = {...valid, permissions: []}
+    expect(validateNewSubmissionForm({...bare, contributionType: 'game', template: 'arcade'}).join(' ')).toContain('game specification')
+    expect(validateNewSubmissionForm({...bare, contributionType: 'plugin', template: 'auto-tag'}).join(' ')).toContain('target module')
+    expect(validateNewSubmissionForm({...bare, contributionType: 'extension', template: 'notes'}).join(' ')).toContain('match patterns')
+    expect(validateNewSubmissionForm({...bare, contributionType: 'tool', template: 'formatter'}).join(' ')).toContain('host module')
+    expect(validateNewSubmissionForm({...bare, template: 'document'}).join(' ')).toContain('body field')
+    expect(validateNewSubmissionForm({...bare, template: 'dashboard'}).join(' ')).toContain('dashboard cards')
+    expect(validateNewSubmissionForm({...bare, template: 'intelligence', functionsText: 'score'}).join(' ')).toContain('server function')
+    expect(validateNewSubmissionForm({...bare, template: 'basic', collectionsText: 'notes'}).join(' ')).toContain('no collections')
+    expect(validateNewSubmissionForm({...bare, contributionType: 'panel', template: 'scratchpad'}).join(' ')).toContain('composer.media-panel')
+    expect(validateNewSubmissionForm({...bare, contributionType: 'panel', template: 'scratchpad', surface: 'composer.media-panel'})).toEqual([])
+    expect(validateNewSubmissionForm({...valid, contributionType: 'panel', template: 'scratchpad', surface: 'composer.media-panel'}).join(' ')).toContain('no permissions')
+    expect(validateNewSubmissionForm({...valid, contributionType: 'extension', template: 'notes'}).join(' ')).toContain('MV3 strings')
   })
 
   it('parses newline-separated collections and functions', () => {

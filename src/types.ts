@@ -215,9 +215,14 @@ export type ForgeDraftCreateBody = {
   description: string
   permissions: DraftPermission[]
   /** The real Forge generator template for the type (see
-   *  frontend/lib/forge-contract.ts). Required by the server whenever a
-   *  draft names its contribution type. */
+   *  frontend/lib/forge-contract.ts). The server defaults a module with
+   *  no template to records and requires one for every other type;
+   *  Builder always asks, so nothing is generated on a template nobody
+   *  chose. */
   template?: string
+  /** Panel host surface. Forge confirms only composer.media-panel in
+   *  v1, and only a scratchpad panel is expressible here. */
+  surface?: string
   /** Canvas blocks, preserved. Forge accepts them only on a module on
    *  the basic template, at most 24, in its six-kind palette. */
   blocks?: {kind: string; label: string; props: Record<string, string>}[]

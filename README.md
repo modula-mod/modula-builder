@@ -11,9 +11,13 @@ module, panel, game, plugin, extension and tool. There is no "other", and
 a tab or widget is a surface a module declares, not a bare product. The
 real generator templates, block palette and refusals live in
 `frontend/lib/forge-contract.ts`, copied from the server. The canvas is a
-preview: its blocks really generate only a module on the basic template,
-and every other type is refused in words until Builder collects its typed
-specification. The released frontend stays declarative MPS; no host
+preview: its blocks really generate only a module on the basic template.
+The API client and form can also express a records module, an intelligence
+module with a server function (API client only; the form collects no
+execution mode) and a scratchpad panel on composer.media-panel. Every
+other type or template — game, plugin, extension, tool, the other panels,
+document and dashboard — is refused in words before any request until
+Builder collects its typed specification. The released frontend stays declarative MPS; no host
 executes React Native contribution source today.
 
 **Builder is not working, hosted or downloadable.** The compiled screens

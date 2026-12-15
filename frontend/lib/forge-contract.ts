@@ -5,7 +5,9 @@
  * 5dcd38f1a32ac4a33a7b67784916e409d787b349,
  * services/greenfield-api/src/forge/routes.ts (the draft body schema),
  * codegen-shared.ts (FORGE_TEMPLATES_BY_TYPE) and codegen.ts (the strict
- * per-type field allowlists and block palettes). Forge PR #497 (generator
+ * per-type field allowlists and block palettes); rechecked against main
+ * f5f267f3c29a4c4d6ce3d98f0b56cfaa84fd4035 for the typed-specification
+ * refusals below. Forge PR #497 (generator
  * v8, f0a46bf7 at the time of writing) adds module surfaces — identity
  * tabs, widgets, board surfaces and composer panels a module can declare
  * — and does not change these type or template names; Builder does not
@@ -54,8 +56,10 @@ export function isForgeTemplate(type: ContributionType, template: string): boole
 }
 
 /** A human refusal for a missing or wrong template, naming the fix.
- *  Forge defaults an untyped old draft to a module, but a draft that
- *  names its type must name a template for that type. */
+ *  The server defaults a module with no template to records (and an
+ *  untyped old draft to a module on records); every other type must
+ *  name a template. Builder is deliberately stricter: it always asks,
+ *  so no draft is silently generated on a template nobody chose. */
 export function forgeTemplateError(type: ContributionType, template: string | undefined): string | undefined {
   const allowed = FORGE_TEMPLATES_BY_TYPE[type].join(', ')
   if (!template?.trim()) return `Choose a ${type} template — Forge will not guess one. The ${type} templates are: ${allowed}.`
@@ -76,4 +80,50 @@ export const FORGE_TYPED_SPEC_NEEDED: Record<ContributionType, string> = {
   plugin: 'the target module and collection, with its rules or hooks',
   extension: 'the site match patterns and the template specification',
   tool: 'the single host module, its version range, contributions and operations',
+}
+
+/** The one panel surface the server confirms in v1. */
+export const FORGE_PANEL_SURFACE = 'composer.media-panel'
+
+/**
+ * Why Builder cannot express this type/template yet, or undefined when
+ * it can. Checked against the server parsers (parseModuleFields,
+ * parsePanelFields, parseGameFields, parsePluginFields,
+ * parseExtensionFields, parseToolFields), not just the route schema:
+ *
+ * - module basic (blocks, no collections), records and intelligence
+ *   (collections/functions; intelligence needs a server function) are
+ *   expressible. Document needs one collection declaring a body string
+ *   field and dashboard needs dashboard.cards — Builder collections
+ *   carry only id and title, and no cards are collected.
+ * - panel scratchpad needs only the confirmed surface, so Builder
+ *   collects it. Glance and composer need bindings plus their typed
+ *   specification, utility needs its kind and spec; none is collected.
+ * - game, plugin, extension and tool each need a typed specification
+ *   Builder does not collect at all.
+ *
+ * Refusing here, before any request, is the point: sending the envelope
+ * anyway only earns FORGE_UNGENERATABLE from the server.
+ */
+export function forgeUngeneratableError(
+  type: ContributionType,
+  template: string,
+  spec: {surface?: string | undefined} = {},
+): string | undefined {
+  const missing = (what: string) =>
+    `Builder does not collect ${what} yet, so a ${type} on the ${template} template cannot be generated. Nothing is sent.`
+  if (type === 'module') {
+    if (template === 'document') return missing('collection fields (document requires exactly one collection declaring a body field of type string; Builder collections carry only an id and a title)')
+    if (template === 'dashboard') return missing('dashboard cards (dashboard requires 1 to 8 cards over declared collections)')
+    return undefined
+  }
+  if (type === 'panel') {
+    if (template !== 'scratchpad') return missing(FORGE_TYPED_SPEC_NEEDED.panel)
+    if (spec.surface?.trim() !== FORGE_PANEL_SURFACE) {
+      return `A scratchpad panel needs its host surface, and the only surface Forge confirms in v1 is ${FORGE_PANEL_SURFACE}. Set the surface to that. Nothing is sent.`
+    }
+    return undefined
+  }
+  if (type === 'extension') return missing('the site match patterns, the template specification, and MV3 permission strings (activeTab, storage, scripting, contextMenus) — Builder permissions are permission-and-reason objects')
+  return missing(FORGE_TYPED_SPEC_NEEDED[type])
 }

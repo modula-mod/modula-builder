@@ -89,8 +89,8 @@ export const TYPE_REQUIREMENTS: {type: ContributionType; requiredKinds: BuilderB
   {
     type: 'extension',
     requiredKinds: [],
-    anyOfKinds: ['button', 'form', 'chat', 'list'],
-    message: 'An extension needs something interactive — a button, a form, a chat or a list.',
+    anyOfKinds: ['button', 'form', 'list'],
+    message: 'An extension needs something interactive — a button, a form or a list.',
   },
   {type: 'module', requiredKinds: [], anyOfKinds: [], message: ''},
   {type: 'plugin', requiredKinds: [], anyOfKinds: [], message: ''},
@@ -156,7 +156,9 @@ export function createProject(
 
 export function addBlock(project: BuilderProject, kind: BuilderBlockKind): BuilderProject {
   const entry = BLOCK_KINDS.find((item) => item.kind === kind)
-  if (!entry || !entry.types.includes(project.contributionType)) return project
+  if (!entry || !entry.types.includes(project.contributionType)) {
+    throw new Error(`A ${kind} block is not available for a ${project.contributionType}; nothing was added.`)
+  }
   const block: BuilderBlock = {id: newBlockId(), kind, label: entry.label, props: defaultBlockProps(kind)}
   return {...project, blocks: [...project.blocks, block], updatedAt: new Date().toISOString()}
 }
@@ -233,6 +235,9 @@ export function validateBuilderProject(project: BuilderProject): string[] {
     if (!paletteForType(project.contributionType).some((entry) => entry.kind === block.kind)) {
       errors.push(`Block “${block.label}” is not available for a ${project.contributionType}.`)
     }
+    if (!block.label.trim() || block.label.length > 120) {
+      errors.push('Every block label must be 1 to 120 characters; fix the block label.')
+    }
     // Accessibility is part of the block, not a polish step: a screen
     // reader needs the words every sighted person gets from the layout.
     const prop = (key: string) => (block.props[key] ?? '').trim()
@@ -247,6 +252,9 @@ export function validateBuilderProject(project: BuilderProject): string[] {
     }
     if (block.kind === 'list' && !prop('items')) {
       errors.push(`Block “${block.label}” is an empty list. Add an item, or remove the block.`)
+    }
+    if (block.kind === 'card' && (!prop('title') || !prop('body'))) {
+      errors.push(`Block “${block.label}” is a card with no ${!prop('title') ? 'title' : 'body'}. Write the words a screen reader will read, or remove the block.`)
     }
     if (block.kind === 'form') {
       const fields = prop('fields').split('\n').map((field) => field.trim()).filter(Boolean)
@@ -297,14 +305,17 @@ export function projectToDraftBody(project: BuilderProject): ForgeDraftCreateBod
   const errors = forgeDraftReadiness(project)
   if (errors.length > 0) throw new Error(errors.join(' '))
   const blockSummary = project.blocks.map((block) => block.label).join(', ')
+  const withSummary = `Built with the visual builder: ${project.blocks.length} block${project.blocks.length === 1 ? '' : 's'} (${blockSummary}).`
+  // Long labels must not push the generated description past the
+  // server 1,000 character bound; drop the summary, keep the truth.
+  const fallback = withSummary.length <= 1000 ? withSummary : `Built with the visual builder: ${project.blocks.length} blocks.`
   return {
     contributionType: project.contributionType,
     contributionId: project.contributionId.trim(),
     version: project.version.trim(),
     name: project.name.trim(),
     description:
-      project.description.trim() ||
-      `Built with the visual builder: ${project.blocks.length} block${project.blocks.length === 1 ? '' : 's'} (${blockSummary}).`,
+      project.description.trim() || fallback,
     permissions: [],
     template: 'basic',
     blocks: project.blocks.map((block) => ({kind: block.kind, label: block.label, props: {...block.props}})),

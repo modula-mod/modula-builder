@@ -1510,6 +1510,17 @@
                   {
                     "binding": "newSubmission",
                     "field": {
+                      "helpText": "Scratchpad panels only: the one surface Forge confirms in v1 is composer.media-panel. Game, plugin, extension, tool, document and dashboard drafts need typed specifications Builder does not collect yet and are refused in words.",
+                      "id": "surface",
+                      "label": "Panel surface",
+                      "placeholder": "composer.media-panel",
+                      "type": "text"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "newSubmission",
+                    "field": {
                       "id": "name",
                       "label": "Name",
                       "placeholder": "My contribution",

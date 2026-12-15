@@ -9,7 +9,7 @@
  * server-side validation of the submitted form draft.
  */
 import type {ContributionType, DraftPermission} from '../../src/types.js'
-import {forgeTemplateError, SOURCE_REPOSITORY_PATTERN} from './forge-contract.js'
+import {forgeTemplateError, forgeUngeneratableError, SOURCE_REPOSITORY_PATTERN} from './forge-contract.js'
 
 export type NewSubmissionForm = {
   step: number
@@ -24,6 +24,8 @@ export type NewSubmissionForm = {
   functionsText: string
   permissions: DraftPermission[]
   permissionsText: string
+  /** Panel host surface; Forge confirms only composer.media-panel. */
+  surface: string
 }
 
 export function parsePermissions(text: string): {permission: string; reason: string}[] {
@@ -87,6 +89,29 @@ export function validateNewSubmissionForm(form: NewSubmissionForm): string[] {
   if (form.contributionType !== 'module' && (form.collectionsText.trim() || form.functionsText.trim())) {
     errors.push(`Collections and functions belong to a module draft; Forge refuses them on a ${form.contributionType}. Clear those fields.`)
   }
+  const template = form.template.trim()
+  if (!templateError) {
+    if (form.contributionType === 'module' && template === 'basic' && form.collectionsText.trim()) {
+      errors.push('The basic template has no collections; use records, or clear the collections.')
+    }
+    if (form.contributionType === 'module' && template === 'intelligence') {
+      // The form collects function ids only, never an execution mode, so
+      // it cannot prove the server function intelligence requires.
+      errors.push('The intelligence template requires at least one server function, and this form does not collect a function execution mode yet. Nothing is sent.')
+    } else {
+      const ungeneratable = forgeUngeneratableError(form.contributionType, template, {surface: form.surface})
+      if (ungeneratable) errors.push(ungeneratable)
+    }
+  }
+  if (form.surface.trim() && form.contributionType !== 'panel') {
+    errors.push(`A host surface belongs to a panel draft; Forge refuses it on a ${form.contributionType}. Clear the surface.`)
+  }
+  if ((form.contributionType === 'panel' || form.contributionType === 'game') && form.permissions.length > 0) {
+    errors.push(`A ${form.contributionType} declares no permissions in v1; remove them.`)
+  }
+  if (form.contributionType === 'extension' && form.permissions.length > 0) {
+    errors.push('Extension permissions are MV3 strings (activeTab, storage, scripting, contextMenus), not permission-and-reason objects; Builder does not collect them yet.')
+  }
   for (const entry of form.permissions) {
     if (!entry.permission.trim()) errors.push('A permission row has no permission.')
     else if (!entry.reason.trim()) errors.push(`Permission “${entry.permission}” needs a reason.`)
@@ -108,4 +133,5 @@ export const EMPTY_FORM: NewSubmissionForm = {
   functionsText: '',
   permissions: [],
   permissionsText: '',
+  surface: '',
 }

@@ -62,8 +62,7 @@ describe('the canvas', () => {
   })
 
   it('refuses a block the type cannot use', () => {
-    const p = addBlock(project(), 'game-canvas')
-    expect(p.blocks).toHaveLength(0)
+    expect(() => addBlock(project(), 'game-canvas')).toThrow(/not available for a module/)
   })
 
   it('drops incompatible blocks when the type changes', () => {
@@ -108,7 +107,7 @@ describe('the universal builder — type-specific checks and templates', () => {
     expect(validateBuilderProject(gameWithCanvas)).toEqual([])
     const extension = addBlock(createProject('extension', 'Ext', 'digital.modula.ext', '1.0.0'), 'text')
     expect(validateBuilderProject(extension)).toContain(
-      'An extension needs something interactive — a button, a form, a chat or a list.',
+      'An extension needs something interactive — a button, a form or a list.',
     )
     const extensionWithButton = addBlock(extension, 'button')
     expect(validateBuilderProject(extensionWithButton)).toEqual([])
@@ -154,6 +153,32 @@ describe('the universal builder — type-specific checks and templates', () => {
     let b = addBlock(project(), 'button')
     b = updateBlock(b, b.blocks[0]!.id, {props: {label: ''}})
     expect(validateBuilderProject(b).join(' ')).toContain('button with no label')
+  })
+})
+
+describe('refusals speak, and generated words stay in bounds', () => {
+  it('checks card words and block label bounds', () => {
+    let p = addBlock(project(), 'card')
+    p = updateBlock(p, p.blocks[0]!.id, {props: {title: '', body: ''}})
+    expect(validateBuilderProject(p).join(' ')).toContain('card with no title')
+    let q = addBlock(project(), 'heading')
+    q = updateBlock(q, q.blocks[0]!.id, {label: 'x'.repeat(121)})
+    expect(validateBuilderProject(q).join(' ')).toContain('1 to 120')
+  })
+
+  it('keeps the fallback description within 1,000 characters', () => {
+    let p = project()
+    for (let i = 0; i < 24; i += 1) p = addBlock(p, 'heading')
+    p = {...p, blocks: p.blocks.map((block) => ({...block, label: 'L'.repeat(120)}))}
+    expect(projectToDraftBody(p).description.length).toBeLessThanOrEqual(1000)
+  })
+
+  it('never offers or silently drops a chat template for an extension', () => {
+    const offered = packagesForType('extension').flatMap((entry) => entry.templates.map((t) => t.kind))
+    expect(offered).not.toContain('chat')
+    const chat = BUILTIN_PACKAGES.flatMap((entry) => entry.templates).find((t) => t.kind === 'chat')!
+    const ext = createProject('extension', 'Ext', 'digital.modula.ext', '1.0.0')
+    expect(() => addTemplateToProject(ext, chat)).toThrow(/cannot use; nothing was added/)
   })
 })
 

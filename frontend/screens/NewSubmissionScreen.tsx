@@ -49,6 +49,10 @@ export function NewSubmissionScreen() {
           />
           <Field
             binding={form}
+            field={{id: 'surface', type: 'text', label: 'Panel surface', placeholder: 'composer.media-panel', helpText: 'Scratchpad panels only: the one surface Forge confirms in v1 is composer.media-panel. Game, plugin, extension, tool, document and dashboard drafts need typed specifications Builder does not collect yet and are refused in words.'}}
+          />
+          <Field
+            binding={form}
             field={{id: 'name', type: 'text', label: 'Name', placeholder: 'My contribution', required: true}}
           />
           <Field

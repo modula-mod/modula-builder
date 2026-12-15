@@ -69,7 +69,13 @@ export const BUILTIN_PACKAGES: BuilderPackage[] = [
 /** The packages for a contribution type. */
 export function packagesForType(type: ContributionType | 'all'): BuilderPackage[] {
   if (type === 'all') return BUILTIN_PACKAGES
+  // A package may serve a type while one of its templates cannot:
+  // forms-and-chat serves extension, but chat is module/panel only.
+  // Offer only the templates the palette can actually take.
+  const allowed = new Set(paletteForType(type).map((entry) => entry.kind))
   return BUILTIN_PACKAGES.filter((entry) => entry.contributionTypes.includes(type))
+    .map((entry) => ({...entry, templates: entry.templates.filter((template) => allowed.has(template.kind))}))
+    .filter((entry) => entry.templates.length > 0)
 }
 
 /** Search the packages by name, description or template label. */
@@ -85,7 +91,9 @@ export function searchPackages(packages: BuilderPackage[], query: string): Build
 /** Drop a template into a project — the template becomes a block on
  *  the canvas, with the template's defaults. */
 export function addTemplateToProject(project: BuilderProject, template: BuilderBlockTemplate): BuilderProject {
-  if (!paletteForType(project.contributionType).some((entry) => entry.kind === template.kind)) return project
+  if (!paletteForType(project.contributionType).some((entry) => entry.kind === template.kind)) {
+    throw new Error(`“${template.label}” is a ${template.kind} block, which a ${project.contributionType} cannot use; nothing was added.`)
+  }
   const block: BuilderBlock = {id: newBlockId(), kind: template.kind, label: template.label, props: {...template.defaultProps}}
   return {...project, blocks: [...project.blocks, block], updatedAt: new Date().toISOString()}
 }
