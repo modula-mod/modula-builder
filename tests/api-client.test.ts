@@ -92,23 +92,72 @@ describe('BuilderApi', () => {
     }
   })
 
-  it('maps the contribution id onto moduleId and does not send contributionType', async () => {
+  it('sends a provably generatable basic module, trimmed, with no empty forbidden keys', async () => {
     const {host, calls} = stubHost(() => ok(DRAFT))
     const api = new BuilderApi(host)
-    const created = await api.createDraft({
-      contributionType: 'game',
-      contributionId: 'digital.modula.games.moliboo-hop',
+    await api.createDraft({
+      contributionType: 'module',
+      contributionId: 'digital.modula.example',
       version: '1.0.0',
-      name: 'Moliboo Hop',
-      description: 'Hop.',
+      name: 'Example',
+      description: 'An example.',
       permissions: [],
+      template: '  basic  ',
+      blocks: [{kind: 'heading', label: 'Heading', props: {text: 'Hello'}}],
+      functions: [],
     })
-    expect(created.draftId).toBe(DRAFT.draftId)
     expect(calls).toHaveLength(1)
-    expect(calls[0]!.body).toMatchObject({moduleId: 'digital.modula.games.moliboo-hop'})
-    expect(calls[0]!.body).not.toHaveProperty('contributionType')
+    expect(calls[0]!.body).toMatchObject({moduleId: 'digital.modula.example', contributionType: 'module', template: 'basic'})
     expect(calls[0]!.body).not.toHaveProperty('contributionId')
+    expect(calls[0]!.body).not.toHaveProperty('collections')
+    expect(calls[0]!.body).not.toHaveProperty('functions')
+    expect(calls[0]!.body).not.toHaveProperty('surface')
     expect(calls[0]!.headers['Idempotency-Key']).toBeTruthy()
+  })
+
+  it('sends a scratchpad panel with the one confirmed surface', async () => {
+    const {host, calls} = stubHost(() => ok(DRAFT))
+    const api = new BuilderApi(host)
+    await api.createDraft({
+      contributionType: 'panel', contributionId: 'digital.modula.panel', version: '1.0.0',
+      name: 'Panel', description: 'A panel.', permissions: [], template: 'scratchpad', surface: 'composer.media-panel',
+    })
+    expect(calls[0]!.body).toMatchObject({contributionType: 'panel', template: 'scratchpad', surface: 'composer.media-panel'})
+    expect(calls[0]!.body).not.toHaveProperty('blocks')
+  })
+
+  it('refuses every draft Forge would refuse or Builder cannot express, before any request', () => {
+    const {host, calls} = stubHost(() => ok(DRAFT))
+    const api = new BuilderApi(host)
+    const base = {contributionId: 'digital.modula.example', version: '1.0.0', name: 'X', description: 'X.', permissions: [] as {permission: string; reason: string}[]}
+    const perm = [{permission: 'records.read', reason: 'Read the records.'}]
+    expect(() => api.createDraft({...base, contributionType: 'game'})).toThrow(/arcade, puzzle/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'forge-module-1.0'})).toThrow(/is not a module template/)
+    // Ungeneratable: no typed specification is collected for these.
+    expect(() => api.createDraft({...base, contributionType: 'game', template: 'arcade'})).toThrow(/game specification/)
+    expect(() => api.createDraft({...base, contributionType: 'plugin', template: 'auto-tag'})).toThrow(/target module/)
+    expect(() => api.createDraft({...base, contributionType: 'extension', template: 'notes'})).toThrow(/match patterns/)
+    expect(() => api.createDraft({...base, contributionType: 'tool', template: 'formatter'})).toThrow(/host module/)
+    expect(() => api.createDraft({...base, contributionType: 'panel', template: 'utility', surface: 'composer.media-panel'})).toThrow(/does not collect/)
+    expect(() => api.createDraft({...base, contributionType: 'panel', template: 'scratchpad'})).toThrow(/composer\.media-panel/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'document', collections: [{id: 'notes', title: 'Notes'}]})).toThrow(/body field/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'dashboard', collections: [{id: 'notes', title: 'Notes'}]})).toThrow(/dashboard cards/)
+    // Allowlist by key presence, not length.
+    expect(() => api.createDraft({...base, contributionType: 'panel', template: 'scratchpad', surface: 'composer.media-panel', collections: []})).toThrow(/belong to a module/)
+    expect(() => api.createDraft({...base, contributionType: 'panel', template: 'scratchpad', surface: 'composer.media-panel', functions: []})).toThrow(/belong to a module/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'records', blocks: []})).toThrow(/basic template/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'basic', collections: []})).toThrow(/no collections/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'basic', collections: [{id: 'a', title: 'A'}]})).toThrow(/no collections/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'intelligence'})).toThrow(/server function/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'intelligence', functions: [{id: 'score', title: 'Score', executionMode: 'host', mutating: false}]})).toThrow(/server function/)
+    expect(() => api.createDraft({...base, contributionType: 'panel', template: 'scratchpad', surface: 'composer.media-panel', permissions: perm})).toThrow(/no permissions/)
+    expect(() => api.createDraft({...base, contributionType: 'game', template: 'arcade', permissions: perm})).toThrow(/no permissions/)
+    expect(() => api.createDraft({...base, contributionType: 'extension', template: 'notes', permissions: perm})).toThrow(/MV3 strings/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'basic', surface: 'composer.media-panel'})).toThrow(/belongs to a panel/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'basic', blocks: [{kind: 'form', label: 'Form', props: {}}]})).toThrow(/cannot generate form/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'basic', blocks: [{kind: 'heading', label: 'x'.repeat(121), props: {}}]})).toThrow(/1 to 120/)
+    expect(() => api.createDraft({...base, contributionType: 'module', template: 'basic', sourceRepository: 'https://github.com/modula-mod/x'})).toThrow(/not a URL/)
+    expect(calls).toHaveLength(0)
   })
 
   it('filters the review queue by contribution type and submitter kind, client-side', async () => {

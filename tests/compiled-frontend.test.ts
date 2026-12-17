@@ -311,13 +311,13 @@ describe('compiled screens', () => {
     expect(form.bindings![0]).toMatchObject({id: 'newSubmission', source: 'installation'})
     const fieldIds = fields('new-submission').map((field) => field.id)
     expect(fieldIds).toEqual([
-      'contributionType', 'name', 'description', 'contributionId', 'version',
+      'contributionType', 'template', 'surface', 'name', 'description', 'contributionId', 'version',
       'sourceRepository', 'collections', 'functions', 'permissions',
     ])
     const byId = new Map(fields('new-submission').map((field) => [field.id, field.type]))
     expect(byId.get('contributionType')).toBe('singleSelect')
     expect(byId.get('version')).toBe('text')
-    expect(byId.get('sourceRepository')).toBe('url')
+    expect(byId.get('sourceRepository')).toBe('text')
     expect(referencedActions('new-submission')).toContain('createDraft')
   })
 

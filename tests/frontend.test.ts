@@ -102,7 +102,7 @@ describe('frontend registries', () => {
 describe('contribution types and the security checklist', () => {
   it('has six contribution types, module first', () => {
     expect(CONTRIBUTION_TYPES.map((entry) => entry.type)).toEqual([
-      'module', 'game', 'plugin', 'extension', 'panel', 'other',
+      'module', 'game', 'plugin', 'extension', 'panel', 'tool',
     ])
     expect(CONTRIBUTION_TYPES[1]!.idLabel).toBe('Game ID')
   })
@@ -155,9 +155,10 @@ describe('new submission validation', () => {
     expect(isValidReverseDomainId('')).toBe(false)
   })
 
-  it('accepts an empty source repository and an https URL, nothing else', () => {
+  it('accepts an empty source repository and a modula-mod slug, never a URL', () => {
     expect(isValidSourceRepository('')).toBe(true)
-    expect(isValidSourceRepository('https://github.com/modula-mod/modula-example')).toBe(true)
+    expect(isValidSourceRepository('modula-mod/modula-example')).toBe(true)
+    expect(isValidSourceRepository('https://github.com/modula-mod/modula-example')).toBe(false)
     expect(isValidSourceRepository('http://github.com/modula-mod/modula-example')).toBe(false)
     expect(isValidSourceRepository('not-a-url')).toBe(false)
   })
@@ -181,6 +182,22 @@ describe('new submission validation', () => {
       'Permission “routes:register” needs a reason.',
     )
     expect(validateNewSubmissionForm({...valid, name: ''})).toContain('Name is required.')
+    expect(validateNewSubmissionForm({...valid, template: 'arcade'}).join(' ')).toContain('is not a module template')
+    expect(validateNewSubmissionForm({...valid, contributionType: 'game', template: 'arcade', collectionsText: 'notes'}).join(' ')).toContain('belong to a module')
+    // Ungeneratable drafts are refused in words, not passed to Forge.
+    const bare = {...valid, permissions: []}
+    expect(validateNewSubmissionForm({...bare, contributionType: 'game', template: 'arcade'}).join(' ')).toContain('game specification')
+    expect(validateNewSubmissionForm({...bare, contributionType: 'plugin', template: 'auto-tag'}).join(' ')).toContain('target module')
+    expect(validateNewSubmissionForm({...bare, contributionType: 'extension', template: 'notes'}).join(' ')).toContain('match patterns')
+    expect(validateNewSubmissionForm({...bare, contributionType: 'tool', template: 'formatter'}).join(' ')).toContain('host module')
+    expect(validateNewSubmissionForm({...bare, template: 'document'}).join(' ')).toContain('body field')
+    expect(validateNewSubmissionForm({...bare, template: 'dashboard'}).join(' ')).toContain('dashboard cards')
+    expect(validateNewSubmissionForm({...bare, template: 'intelligence', functionsText: 'score'}).join(' ')).toContain('server function')
+    expect(validateNewSubmissionForm({...bare, template: 'basic', collectionsText: 'notes'}).join(' ')).toContain('no collections')
+    expect(validateNewSubmissionForm({...bare, contributionType: 'panel', template: 'scratchpad'}).join(' ')).toContain('composer.media-panel')
+    expect(validateNewSubmissionForm({...bare, contributionType: 'panel', template: 'scratchpad', surface: 'composer.media-panel'})).toEqual([])
+    expect(validateNewSubmissionForm({...valid, contributionType: 'panel', template: 'scratchpad', surface: 'composer.media-panel'}).join(' ')).toContain('no permissions')
+    expect(validateNewSubmissionForm({...valid, contributionType: 'extension', template: 'notes'}).join(' ')).toContain('MV3 strings')
   })
 
   it('parses newline-separated collections and functions', () => {

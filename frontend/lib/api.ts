@@ -30,6 +30,7 @@ import type {
   SecurityReview,
   SubmitterKind,
 } from '../../src/types.js'
+import {FORGE_MODULE_BLOCK_KINDS, FORGE_MODULE_BLOCK_LIMIT, forgeTemplateError, forgeUngeneratableError, SOURCE_REPOSITORY_PATTERN} from './forge-contract.js'
 
 export type ApiErrorCode =
   | 'UNAUTHENTICATED'
@@ -209,25 +210,78 @@ export class BuilderApi {
 
   // ---- Forge drafts (owner) ----
 
-  /** Create a Forge draft for any contribution type. The server's Forge
-   *  create is still module-shaped, so the type-specific `contributionId`
-   *  is sent as `moduleId` and `contributionType` is NOT sent (the server
-   *  does not accept it yet — server follow-up). The caller records the
-   *  type locally in the DraftStore so the UI can filter and group by
-   *  type immediately. */
+  /** Create a Forge draft. The server accepts contributionType and a
+   *  real template, so both are sent — the old client dropped the type,
+   *  which made every game, panel, plugin, extension and tool an old
+   *  module draft on the records template. Fields Forge refuses for the
+   *  type are refused here first, in words, before a request is made. */
   createDraft(
     body: ForgeDraftCreateBody,
     idempotencyKey?: string,
   ): Promise<ForgeDraft> {
+    const type = body.contributionType
+    // Trim once: validating a trimmed template but sending the padded
+    // one would pass here and fail on the server.
+    const template = body.template?.trim()
+    const templateError = forgeTemplateError(type, template)
+    if (templateError || !template) throw new Error(templateError)
+    // Key presence, not length: the server allowlists iterate object
+    // keys, so collections: [] on a panel or blocks: [] off basic is
+    // refused there exactly like a full array.
+    if (type !== 'module' && (body.collections !== undefined || body.functions !== undefined)) {
+      throw new Error(`Collections and functions belong to a module draft; Forge refuses them on a ${type}, empty or not.`)
+    }
+    if (body.blocks !== undefined && !(type === 'module' && template === 'basic')) {
+      throw new Error('Canvas blocks are only accepted on a module on the basic template, empty or not; nothing is sent rather than discarding them.')
+    }
+    if (type === 'module' && template === 'basic' && body.collections !== undefined) {
+      throw new Error('The basic template has no collections; use records, or remove the collections.')
+    }
+    if (type === 'module' && template === 'intelligence' && !body.functions?.some((fn) => fn.executionMode === 'server')) {
+      throw new Error('The intelligence template requires at least one server function; add one, or choose another template.')
+    }
+    if (body.surface !== undefined && type !== 'panel') {
+      throw new Error(`A host surface belongs to a panel draft; Forge refuses it on a ${type}.`)
+    }
+    if ((type === 'panel' || type === 'game') && body.permissions.length > 0) {
+      throw new Error(`A ${type} declares no permissions in v1; remove them.`)
+    }
+    if (type === 'extension' && body.permissions.length > 0) {
+      throw new Error('Extension permissions are MV3 strings (activeTab, storage, scripting, contextMenus), not permission-and-reason objects; Builder does not collect them yet.')
+    }
+    if (body.blocks !== undefined) {
+      if (body.blocks.length > FORGE_MODULE_BLOCK_LIMIT) {
+        throw new Error(`The basic module template accepts at most ${FORGE_MODULE_BLOCK_LIMIT} blocks; this draft has ${body.blocks.length}.`)
+      }
+      for (const block of body.blocks) {
+        if (!(FORGE_MODULE_BLOCK_KINDS as readonly string[]).includes(block.kind)) {
+          throw new Error(`The basic module template cannot generate ${block.kind} blocks. Its palette is ${FORGE_MODULE_BLOCK_KINDS.join(', ')}.`)
+        }
+        if (!block.label.trim() || block.label.length > 120) {
+          throw new Error('Every block label must be 1 to 120 characters; fix the block label.')
+        }
+      }
+    }
+    const ungeneratable = forgeUngeneratableError(type, template, {surface: body.surface})
+    if (ungeneratable) throw new Error(ungeneratable)
+    if (body.sourceRepository?.trim() && !SOURCE_REPOSITORY_PATTERN.test(body.sourceRepository.trim())) {
+      throw new Error('Source repository must be a modula-mod slug such as modula-mod/modula-example, not a URL.')
+    }
+    // Only allowed, non-empty fields are sent, so no empty array rides
+    // along for the server allowlist to refuse.
     const serverBody = {
       moduleId: body.contributionId,
       version: body.version,
       name: body.name,
       description: body.description,
+      contributionType: type,
+      template,
       permissions: body.permissions,
-      collections: body.collections,
-      functions: body.functions,
-      sourceRepository: body.sourceRepository,
+      ...(body.blocks?.length ? {blocks: body.blocks} : {}),
+      ...(body.collections?.length ? {collections: body.collections} : {}),
+      ...(body.functions?.length ? {functions: body.functions} : {}),
+      ...(type === 'panel' ? {surface: body.surface?.trim()} : {}),
+      ...(body.sourceRepository?.trim() ? {sourceRepository: body.sourceRepository.trim()} : {}),
     }
     return this.request<ForgeDraft>('POST', '/v1/forge/drafts', {
       body: serverBody,

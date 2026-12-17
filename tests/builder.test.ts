@@ -7,6 +7,7 @@ import {
   addBlock,
   applyAiPlan,
   createProject,
+  forgeDraftReadiness,
   moveBlock,
   packagingTemplateForType,
   paletteForType,
@@ -26,7 +27,7 @@ function project(): BuilderProject {
 
 describe('the builder palette', () => {
   it('gives every type heading, text, button, image, list and card', () => {
-    for (const type of ['module', 'game', 'plugin', 'extension', 'panel', 'other'] as const) {
+    for (const type of ['module', 'game', 'plugin', 'extension', 'panel', 'tool'] as const) {
       const kinds = paletteForType(type).map((entry) => entry.kind)
       for (const kind of ['heading', 'text', 'button', 'image', 'list', 'card'] as const) {
         expect(kinds).toContain(kind)
@@ -61,8 +62,7 @@ describe('the canvas', () => {
   })
 
   it('refuses a block the type cannot use', () => {
-    const p = addBlock(project(), 'game-canvas')
-    expect(p.blocks).toHaveLength(0)
+    expect(() => addBlock(project(), 'game-canvas')).toThrow(/not available for a module/)
   })
 
   it('drops incompatible blocks when the type changes', () => {
@@ -107,19 +107,78 @@ describe('the universal builder — type-specific checks and templates', () => {
     expect(validateBuilderProject(gameWithCanvas)).toEqual([])
     const extension = addBlock(createProject('extension', 'Ext', 'digital.modula.ext', '1.0.0'), 'text')
     expect(validateBuilderProject(extension)).toContain(
-      'An extension needs something interactive — a button, a form, a chat or a list.',
+      'An extension needs something interactive — a button, a form or a list.',
     )
     const extensionWithButton = addBlock(extension, 'button')
     expect(validateBuilderProject(extensionWithButton)).toEqual([])
   })
 
-  it('drives the packaging template from the type', () => {
-    expect(packagingTemplateForType('module').templateId).toBe('forge-module-1.0')
-    expect(packagingTemplateForType('game').templateId).toBe('forge-game-1.0')
-    expect(packagingTemplateForType('plugin').templateId).toBe('forge-plugin-1.0')
-    expect(packagingTemplateForType('extension').templateId).toBe('forge-extension-1.0')
-    expect(packagingTemplateForType('panel').templateId).toBe('forge-panel-1.0')
-    expect(packagingTemplateForType('other').templateId).toBe('forge-other-1.0')
+  it('names the real Forge templates, and the one canvas template', () => {
+    expect(packagingTemplateForType('module').templates).toEqual(['basic', 'records', 'dashboard', 'document', 'intelligence'])
+    expect(packagingTemplateForType('panel').templates).toEqual(['scratchpad', 'glance', 'composer', 'utility'])
+    expect(packagingTemplateForType('game').templates).toEqual(['arcade', 'puzzle', 'board', 'runner', 'voxel'])
+    expect(packagingTemplateForType('plugin').templates).toContain('auto-tag')
+    expect(packagingTemplateForType('extension').templates).toContain('dark-mode')
+    expect(packagingTemplateForType('tool').templates).toEqual(['ai-assistant', 'formatter', 'automation'])
+    expect(packagingTemplateForType('module').canvasTemplate).toBe('basic')
+    expect(packagingTemplateForType('game').canvasTemplate).toBeUndefined()
+  })
+
+  it('preserves canvas blocks in a basic module draft', () => {
+    const p = addBlock(addBlock(project(), 'heading'), 'list')
+    const body = projectToDraftBody(p)
+    expect(body.template).toBe('basic')
+    expect(body.blocks?.map((block) => block.kind)).toEqual(['heading', 'list'])
+    expect(body.blocks?.[0]?.props.text).toBe('Section heading')
+  })
+
+  it('refuses a canvas Forge cannot generate, in words, discarding nothing', () => {
+    const game = {...addBlock(createProject('game', 'Arena', 'digital.modula.games.arena', '1.0.0'), 'game-canvas'), template: 'arcade'}
+    expect(forgeDraftReadiness(game).join(' ')).toContain('game specification')
+    expect(() => projectToDraftBody(game)).toThrow(/Nothing is sent/)
+    const form = addBlock(project(), 'form')
+    expect(forgeDraftReadiness(form).join(' ')).toContain('cannot generate form blocks')
+    const noTemplate = createProject('panel', 'P', 'digital.modula.panel', '1.0.0')
+    expect(forgeDraftReadiness(noTemplate).join(' ')).toContain('scratchpad, glance, composer, utility')
+    const wrong = {...project(), template: 'arcade'}
+    expect(forgeDraftReadiness(wrong).join(' ')).toContain('is not a module template')
+  })
+
+  it('holds accessibility words and the identifier to the server rules', () => {
+    const badId = addBlock(createProject('module', 'X', 'Not An Id', '1.0.0'), 'heading')
+    expect(validateBuilderProject(badId).join(' ')).toContain('reverse-domain')
+    let p = addBlock(project(), 'image')
+    p = updateBlock(p, p.blocks[0]!.id, {props: {caption: ''}})
+    expect(validateBuilderProject(p).join(' ')).toContain('cannot see it')
+    let b = addBlock(project(), 'button')
+    b = updateBlock(b, b.blocks[0]!.id, {props: {label: ''}})
+    expect(validateBuilderProject(b).join(' ')).toContain('button with no label')
+  })
+})
+
+describe('refusals speak, and generated words stay in bounds', () => {
+  it('checks card words and block label bounds', () => {
+    let p = addBlock(project(), 'card')
+    p = updateBlock(p, p.blocks[0]!.id, {props: {title: '', body: ''}})
+    expect(validateBuilderProject(p).join(' ')).toContain('card with no title')
+    let q = addBlock(project(), 'heading')
+    q = updateBlock(q, q.blocks[0]!.id, {label: 'x'.repeat(121)})
+    expect(validateBuilderProject(q).join(' ')).toContain('1 to 120')
+  })
+
+  it('keeps the fallback description within 1,000 characters', () => {
+    let p = project()
+    for (let i = 0; i < 24; i += 1) p = addBlock(p, 'heading')
+    p = {...p, blocks: p.blocks.map((block) => ({...block, label: 'L'.repeat(120)}))}
+    expect(projectToDraftBody(p).description.length).toBeLessThanOrEqual(1000)
+  })
+
+  it('never offers or silently drops a chat template for an extension', () => {
+    const offered = packagesForType('extension').flatMap((entry) => entry.templates.map((t) => t.kind))
+    expect(offered).not.toContain('chat')
+    const chat = BUILTIN_PACKAGES.flatMap((entry) => entry.templates).find((t) => t.kind === 'chat')!
+    const ext = createProject('extension', 'Ext', 'digital.modula.ext', '1.0.0')
+    expect(() => addTemplateToProject(ext, chat)).toThrow(/cannot use; nothing was added/)
   })
 })
 

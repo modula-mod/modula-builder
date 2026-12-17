@@ -79,7 +79,7 @@ describe('DraftStore', () => {
   it('prefers the server type once the server returns one', async () => {
     const serverDraft: ForgeDraft = {...GAME, contributionType: 'game', contributionId: 'digital.modula.games.moliboo-hop'}
     const store = new DraftStore(apiWithDrafts({[GAME.draftId]: serverDraft}), emptySettings())
-    store.add({draftId: GAME.draftId, contributionType: 'other', contributionId: 'digital.modula.games.moliboo-hop'})
+    store.add({draftId: GAME.draftId, contributionType: 'tool', contributionId: 'digital.modula.games.moliboo-hop'})
     const resolved = await store.resolveOne(GAME.draftId)
     expect(resolved.contributionType).toBe('game')
   })

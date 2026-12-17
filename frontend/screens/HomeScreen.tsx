@@ -28,6 +28,7 @@ export function HomeScreen() {
       <Section title="Builder">
         <Text>Run the Builder Programme: Forge drafts for every contribution type, the review queue, enrolments, publishers, releases and builder resources.</Text>
         <Text variant="subtitle">Security review first — a draft cannot be approved until its security review is passed.</Text>
+        <Text variant="subtitle">Preview: Builder is not hosted or downloadable yet. These lists are declared bindings with no host data behind them, so an empty list proves nothing about Forge.</Text>
       </Section>
       <Section title="Review queue">
         <Text variant="subtitle">Drafts awaiting review, across all contribution types. Open the queue to filter, search and sort.</Text>

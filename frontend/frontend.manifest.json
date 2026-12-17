@@ -317,6 +317,11 @@
                 "text": "Security review first — a draft cannot be approved until its security review is passed.",
                 "type": "text",
                 "variant": "subtitle"
+              },
+              {
+                "text": "Preview: Builder is not hosted or downloadable yet. These lists are declared bindings with no host data behind them, so an empty list proves nothing about Forge.",
+                "type": "text",
+                "variant": "subtitle"
               }
             ],
             "text": "Builder",
@@ -560,7 +565,7 @@
           {
             "children": [
               {
-                "text": "The everyday building blocks: headings, text, buttons, images, lists and cards. For: module, game, plugin, extension, panel, other.",
+                "text": "The everyday building blocks: headings, text, buttons, images, lists and cards. For: module, game, plugin, extension, panel, tool.",
                 "type": "text"
               },
               {
@@ -725,7 +730,7 @@
           {
             "children": [
               {
-                "text": "Input and conversation: forms to fill in and a chat panel. For: module, panel, extension, other.",
+                "text": "Input and conversation: forms to fill in and a chat panel. For: module, panel, extension.",
                 "type": "text"
               },
               {
@@ -770,7 +775,7 @@
           {
             "children": [
               {
-                "text": "Panels and dashboards: stats, lists and cards for a panel surface. For: panel, module, other.",
+                "text": "Panels and dashboards: stats, lists and cards for a panel surface. For: panel, module.",
                 "type": "text"
               },
               {
@@ -1481,12 +1486,35 @@
                           "value": "panel"
                         },
                         {
-                          "label": "Other",
-                          "value": "other"
+                          "label": "Tool",
+                          "value": "tool"
                         }
                       ],
                       "required": true,
                       "type": "singleSelect"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "newSubmission",
+                    "field": {
+                      "helpText": "A real Forge template for the type, for example basic for a module.",
+                      "id": "template",
+                      "label": "Forge template",
+                      "placeholder": "basic",
+                      "required": true,
+                      "type": "text"
+                    },
+                    "type": "field"
+                  },
+                  {
+                    "binding": "newSubmission",
+                    "field": {
+                      "helpText": "Scratchpad panels only: the one surface Forge confirms in v1 is composer.media-panel. Game, plugin, extension, tool, document and dashboard drafts need typed specifications Builder does not collect yet and are refused in words.",
+                      "id": "surface",
+                      "label": "Panel surface",
+                      "placeholder": "composer.media-panel",
+                      "type": "text"
                     },
                     "type": "field"
                   },
@@ -1549,17 +1577,18 @@
                   {
                     "binding": "newSubmission",
                     "field": {
+                      "helpText": "A modula-mod slug, not a URL.",
                       "id": "sourceRepository",
                       "label": "Source repository",
-                      "placeholder": "https://github.com/modula-mod/modula-example",
-                      "type": "url"
+                      "placeholder": "modula-mod/modula-example",
+                      "type": "text"
                     },
                     "type": "field"
                   },
                   {
                     "binding": "newSubmission",
                     "field": {
-                      "helpText": "One collection id per line.",
+                      "helpText": "Module drafts only. One collection id per line.",
                       "id": "collections",
                       "label": "Collections (one per line)",
                       "placeholder": "notes\nsettings",
@@ -1570,7 +1599,7 @@
                   {
                     "binding": "newSubmission",
                     "field": {
-                      "helpText": "One function id per line. Functions default to host execution and non-mutating; the full function declaration is a server follow-up.",
+                      "helpText": "Module drafts only. One function id per line.",
                       "id": "functions",
                       "label": "Functions (one per line)",
                       "placeholder": "note.create\nnote.list",
@@ -1606,7 +1635,7 @@
               {
                 "children": [
                   {
-                    "text": "Everything checks out — create the draft.",
+                    "text": "Preview: Builder is not hosted or downloadable yet, so this declared action has no host behind it and creates nothing today.",
                     "type": "text",
                     "variant": "subtitle"
                   },
@@ -2538,7 +2567,11 @@
                 "type": "text"
               },
               {
-                "text": "Type: module (or game, plugin, extension, panel, other).",
+                "text": "Type: module, panel, game, plugin, extension or tool. There is no other, and a tab or widget is a surface a module declares, not a bare product.",
+                "type": "text"
+              },
+              {
+                "text": "Template: a real Forge template for the type — module basic, records, dashboard, document or intelligence; the canvas generates basic only.",
                 "type": "text"
               },
               {
@@ -2550,7 +2583,7 @@
                 "type": "text"
               },
               {
-                "text": "Source repository: the repository the package is built from, for example https://github.com/modula-mod/modula-example.",
+                "text": "Source repository: the repository the package is built from, as a slug, for example modula-mod/modula-example, never a URL.",
                 "type": "text"
               }
             ],
@@ -2692,8 +2725,8 @@
                           "value": "panel"
                         },
                         {
-                          "label": "Other",
-                          "value": "other"
+                          "label": "Tool",
+                          "value": "tool"
                         }
                       ],
                       "type": "singleSelect"

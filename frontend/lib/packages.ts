@@ -15,14 +15,14 @@
  * numbers), and forms & chat (input and conversation).
  */
 import type {BuilderBlock, BuilderBlockTemplate, BuilderPackage, BuilderProject, ContributionType} from '../../src/types.js'
-import {newBlockId} from './builder.js'
+import {newBlockId, paletteForType} from './builder.js'
 
 export const BUILTIN_PACKAGES: BuilderPackage[] = [
   {
     packageId: 'ui-blocks',
     name: 'UI blocks',
     description: 'The everyday building blocks: headings, text, buttons, images, lists and cards.',
-    contributionTypes: ['module', 'game', 'plugin', 'extension', 'panel', 'other'],
+    contributionTypes: ['module', 'game', 'plugin', 'extension', 'panel', 'tool'],
     templates: [
       {templateId: 'ui-blocks-heading', kind: 'heading', label: 'Section heading', description: 'A title for a section.', defaultProps: {text: 'Section heading'}},
       {templateId: 'ui-blocks-text', kind: 'text', label: 'Paragraph', description: 'A paragraph of text.', defaultProps: {text: 'Write something here.'}},
@@ -39,15 +39,15 @@ export const BUILTIN_PACKAGES: BuilderPackage[] = [
     contributionTypes: ['game'],
     templates: [
       {templateId: 'game-components-canvas', kind: 'game-canvas', label: 'Game canvas', description: 'The play area of a game.', defaultProps: {title: 'Play'}},
-      {templateId: 'game-components-leaderboard', kind: 'leaderboard', label: 'Leaderboard', description: 'A ranked list of players and scores.', defaultProps: {items: 'Player one: 0'}},
-      {templateId: 'game-components-stats', kind: 'stats', label: 'Score stats', description: 'A row of numbers (counts, totals).', defaultProps: {items: 'Games played: 0\nBest score: 0'}},
+      {templateId: 'game-components-leaderboard', kind: 'leaderboard', label: 'Leaderboard', description: 'A ranked list of players and scores.', defaultProps: {items: ''}},
+      {templateId: 'game-components-stats', kind: 'stats', label: 'Score stats', description: 'A row of numbers (counts, totals).', defaultProps: {items: ''}},
     ],
   },
   {
     packageId: 'forms-and-chat',
     name: 'Forms & chat',
     description: 'Input and conversation: forms to fill in and a chat panel.',
-    contributionTypes: ['module', 'panel', 'extension', 'other'],
+    contributionTypes: ['module', 'panel', 'extension'],
     templates: [
       {templateId: 'forms-and-chat-form', kind: 'form', label: 'Form', description: 'A form with fields the user fills in.', defaultProps: {fields: 'Name\nEmail'}},
       {templateId: 'forms-and-chat-chat', kind: 'chat', label: 'Chat panel', description: 'A conversation panel.', defaultProps: {placeholder: 'Say something…'}},
@@ -57,9 +57,9 @@ export const BUILTIN_PACKAGES: BuilderPackage[] = [
     packageId: 'panels',
     name: 'Panel kit',
     description: 'Panels and dashboards: stats, lists and cards for a panel surface.',
-    contributionTypes: ['panel', 'module', 'other'],
+    contributionTypes: ['panel', 'module'],
     templates: [
-      {templateId: 'panels-stats', kind: 'stats', label: 'Stats row', description: 'A row of numbers (counts, totals).', defaultProps: {items: 'Users: 0\nGames: 0'}},
+      {templateId: 'panels-stats', kind: 'stats', label: 'Stats row', description: 'A row of numbers (counts, totals).', defaultProps: {items: ''}},
       {templateId: 'panels-list', kind: 'list', label: 'Panel list', description: 'A list of items, one per line.', defaultProps: {items: 'First item\nSecond item'}},
       {templateId: 'panels-card', kind: 'card', label: 'Panel card', description: 'A card with a title and a body.', defaultProps: {title: 'Card title', body: 'Card body.'}},
     ],
@@ -69,7 +69,13 @@ export const BUILTIN_PACKAGES: BuilderPackage[] = [
 /** The packages for a contribution type. */
 export function packagesForType(type: ContributionType | 'all'): BuilderPackage[] {
   if (type === 'all') return BUILTIN_PACKAGES
+  // A package may serve a type while one of its templates cannot:
+  // forms-and-chat serves extension, but chat is module/panel only.
+  // Offer only the templates the palette can actually take.
+  const allowed = new Set(paletteForType(type).map((entry) => entry.kind))
   return BUILTIN_PACKAGES.filter((entry) => entry.contributionTypes.includes(type))
+    .map((entry) => ({...entry, templates: entry.templates.filter((template) => allowed.has(template.kind))}))
+    .filter((entry) => entry.templates.length > 0)
 }
 
 /** Search the packages by name, description or template label. */
@@ -85,6 +91,9 @@ export function searchPackages(packages: BuilderPackage[], query: string): Build
 /** Drop a template into a project — the template becomes a block on
  *  the canvas, with the template's defaults. */
 export function addTemplateToProject(project: BuilderProject, template: BuilderBlockTemplate): BuilderProject {
+  if (!paletteForType(project.contributionType).some((entry) => entry.kind === template.kind)) {
+    throw new Error(`“${template.label}” is a ${template.kind} block, which a ${project.contributionType} cannot use; nothing was added.`)
+  }
   const block: BuilderBlock = {id: newBlockId(), kind: template.kind, label: template.label, props: {...template.defaultProps}}
   return {...project, blocks: [...project.blocks, block], updatedAt: new Date().toISOString()}
 }

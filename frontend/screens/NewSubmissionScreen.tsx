@@ -9,17 +9,16 @@
  * The host owns the editing state; the product never sees keystrokes.
  *
  * The validation rules the wizard enforced inline (reverse-domain
- * identifier, semver version, https source repository, every
+ * identifier, semver version, modula-mod source slug, every
  * permission needs a reason) live on as field validation
  * (`FieldDefinition.validation`) and as pure functions in
  * `frontend/lib/new-submission.ts`, where the tests still exercise
  * them — the screen itself cannot run them.
  *
- * The type is sent to the server only once Forge accepts
- * `contributionType` (server follow-up). Today the client maps the
- * type-specific identifier onto the server's `moduleId` field and
- * records the type locally in the DraftStore, so the queue and
- * submissions can filter by type immediately.
+ * Forge accepts `contributionType` and a real generator template, so
+ * the form asks for both. The compiled create action is still a declared
+ * record binding with no host behind it — Builder is not downloadable
+ * or hosted yet, and the screen says so instead of promising a draft.
  */
 import {Button, Field, Form, Section, Stack, Text, useForm} from '@modula/product-ui'
 import {createDraft} from '../app/compiled-actions'
@@ -30,7 +29,7 @@ const CONTRIBUTION_TYPE_OPTIONS = [
   {value: 'plugin', label: 'Plugin'},
   {value: 'extension', label: 'Extension'},
   {value: 'panel', label: 'Panel'},
-  {value: 'other', label: 'Other'},
+  {value: 'tool', label: 'Tool'},
 ]
 
 export function NewSubmissionScreen() {
@@ -43,6 +42,14 @@ export function NewSubmissionScreen() {
           <Field
             binding={form}
             field={{id: 'contributionType', type: 'singleSelect', label: 'Contribution type', options: CONTRIBUTION_TYPE_OPTIONS, required: true}}
+          />
+          <Field
+            binding={form}
+            field={{id: 'template', type: 'text', label: 'Forge template', placeholder: 'basic', required: true, helpText: 'A real Forge template for the type, for example basic for a module.'}}
+          />
+          <Field
+            binding={form}
+            field={{id: 'surface', type: 'text', label: 'Panel surface', placeholder: 'composer.media-panel', helpText: 'Scratchpad panels only: the one surface Forge confirms in v1 is composer.media-panel. Game, plugin, extension, tool, document and dashboard drafts need typed specifications Builder does not collect yet and are refused in words.'}}
           />
           <Field
             binding={form}
@@ -64,15 +71,15 @@ export function NewSubmissionScreen() {
           />
           <Field
             binding={form}
-            field={{id: 'sourceRepository', type: 'url', label: 'Source repository', placeholder: 'https://github.com/modula-mod/modula-example'}}
+            field={{id: 'sourceRepository', type: 'text', label: 'Source repository', placeholder: 'modula-mod/modula-example', helpText: 'A modula-mod slug, not a URL.'}}
           />
           <Field
             binding={form}
-            field={{id: 'collections', type: 'multilineText', label: 'Collections (one per line)', placeholder: 'notes\nsettings', helpText: 'One collection id per line.'}}
+            field={{id: 'collections', type: 'multilineText', label: 'Collections (one per line)', placeholder: 'notes\nsettings', helpText: 'Module drafts only. One collection id per line.'}}
           />
           <Field
             binding={form}
-            field={{id: 'functions', type: 'multilineText', label: 'Functions (one per line)', placeholder: 'note.create\nnote.list', helpText: 'One function id per line. Functions default to host execution and non-mutating; the full function declaration is a server follow-up.'}}
+            field={{id: 'functions', type: 'multilineText', label: 'Functions (one per line)', placeholder: 'note.create\nnote.list', helpText: 'Module drafts only. One function id per line.'}}
           />
         </Section>
         <Section title="Permissions">
@@ -86,7 +93,7 @@ export function NewSubmissionScreen() {
           />
         </Section>
         <Section title="Create">
-          <Text variant="subtitle">Everything checks out — create the draft.</Text>
+          <Text variant="subtitle">Preview: Builder is not hosted or downloadable yet, so this declared action has no host behind it and creates nothing today.</Text>
           <Button label="Create draft" action={createDraft} />
         </Section>
       </Form>
