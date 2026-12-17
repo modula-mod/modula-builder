@@ -140,3 +140,24 @@ describe('DraftStore', () => {
     expect(resolved.permissions).toEqual([{permission: 'storage:read', reason: 'Read saved games.'}])
   })
 })
+
+describe('DraftStore.resolveAll concurrency', () => {
+  it('preserves order, reports failures in place, and bounds in-flight requests', async () => {
+    let inFlight = 0, peak = 0
+    const ids = Array.from({length: 10}, (_, i) => `draft-${i}`)
+    const fetchImpl = (async (url: string) => {
+      inFlight++; peak = Math.max(peak, inFlight)
+      await new Promise(resolve => setTimeout(resolve, 5))
+      inFlight--
+      const id = decodeURIComponent(url.split('/v1/forge/drafts/')[1] ?? '')
+      if (id === 'draft-3') return {status: 404, json: async () => ({ok: false, error: {code: 'NOT_FOUND', message: 'gone'}})} as Response
+      return {status: 200, json: async () => ({ok: true, data: {draftId: id, moduleId: 'digital.modula.x', version: '1.0.0', name: id, status: 'draft'}})} as Response
+    }) as typeof fetch
+    const api = new BuilderApi({apiOrigin: 'https://api.example.test', getAccessToken: async () => 't', fetchImpl})
+    const store = new DraftStore(api, {...emptySettings(), myDraftIds: ids})
+    const {drafts, failed} = await store.resolveAll()
+    expect(drafts.map(d => d.draftId)).toEqual(ids.filter(id => id !== 'draft-3'))
+    expect(failed).toEqual(['draft-3'])
+    expect(peak).toBeGreaterThan(1); expect(peak).toBeLessThanOrEqual(4)
+  })
+})
