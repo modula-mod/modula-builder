@@ -15,14 +15,14 @@
  * over-long paragraph is caught here rather than at the MPS gate.
  *
  * Usage: `node scripts/generate-resources-screen.mjs` (after `tsc -p
- * tsconfig.json`, so `dist/frontend/lib/resources.js` exists)
+ * tsconfig.frontend-build.json`, so `.build/frontend/lib/resources.js` exists)
  */
 import {writeFileSync} from 'node:fs'
 import {dirname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const {BUILDER_RESOURCES} = await import('../dist/frontend/lib/resources.js')
+const {BUILDER_RESOURCES} = await import('../.build/frontend/lib/resources.js')
 
 const MAX_TEXT = 500
 const header = `/**

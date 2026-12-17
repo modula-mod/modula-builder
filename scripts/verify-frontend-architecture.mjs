@@ -24,7 +24,7 @@
  *   schema versions) from `modula.product.json`.
  *
  * Usage: `node scripts/verify-frontend-architecture.mjs`
- * (after `tsc -p tsconfig.json`, `node scripts/compile-frontend.mjs` and
+ * (after `tsc -p tsconfig.frontend-build.json`, `node scripts/compile-frontend.mjs` and
  * `node scripts/build-frontend-manifest.mjs`)
  * Exit 0 when every check passes; exit 1 otherwise.
  */
@@ -89,8 +89,8 @@ for (const file of frontendFiles.filter((entry) => entry.endsWith('.tsx'))) {
 }
 
 // Reachability, via the compiled registries.
-const {BUILDER_ROUTES, BUILDER_ENTRY_SCREEN} = await import('../dist/frontend/app/routes.js')
-const {BUILDER_SCREENS} = await import('../dist/frontend/app/screens.js')
+const {BUILDER_ROUTES, BUILDER_ENTRY_SCREEN} = await import('../.build/frontend/app/routes.js')
+const {BUILDER_SCREENS} = await import('../.build/frontend/app/screens.js')
 const screenIds = new Set(BUILDER_SCREENS.map((screen) => screen.id))
 for (const route of BUILDER_ROUTES) {
   check(`route screen exists: ${route.path} -> ${route.viewId}`, screenIds.has(route.viewId))
